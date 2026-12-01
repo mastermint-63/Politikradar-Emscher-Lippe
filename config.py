@@ -13,9 +13,14 @@ class SystemTyp(Enum):
 
 
 class Kreis(Enum):
-    """Kreise und kreisfreie Städte im Emscher-Lippe-Raum."""
-    UEBERREGIONAL = "Überregional"
-    EMSCHERLIPPE = "Emscher-Lippe-Städte"
+    """Gebiete im Emscher-Lippe-Raum, in der Reihenfolge der Filter-Menüs.
+
+    Die Kreisverwaltung gehört zum Kreis Recklinghausen (seit 12/2026), damit
+    der Filter "Ganzer Kreis" auch den Kreistag zeigt. Das zweite Menü sammelt
+    die kreisfreien Städte und die Verbände.
+    """
+    RECKLINGHAUSEN = "Kreis Recklinghausen"
+    VERBAENDE = "Kreisfreie Städte und Verbände"
 
 
 @dataclass
@@ -37,25 +42,41 @@ def erkenne_systemtyp(url: str) -> SystemTyp:
 
 
 STAEDTE = [
-    # Überregional (RVR + VRR + Kreisverwaltung)
-    Stadt("Regionalverband Ruhr (RVR)", 0, "https://www.ruhrparlament.de", SystemTyp.GREMIENINFO, Kreis.UEBERREGIONAL),
-    Stadt("Verkehrsverbund Rhein-Ruhr (VRR)", 0, "https://zvis.vrr.de/bi/si0046.asp", SystemTyp.SESSIONNET, Kreis.UEBERREGIONAL),
-    Stadt("Kreis Recklinghausen", 620000, "https://kvrecklinghausen.gremien.info", SystemTyp.GREMIENINFO, Kreis.UEBERREGIONAL),
+    # Verbände und Kreisverwaltung
+    Stadt("Regionalverband Ruhr (RVR)", 0, "https://www.ruhrparlament.de", SystemTyp.GREMIENINFO, Kreis.VERBAENDE),
+    Stadt("Verkehrsverbund Rhein-Ruhr (VRR)", 0, "https://zvis.vrr.de/bi/si0046.asp", SystemTyp.SESSIONNET, Kreis.VERBAENDE),
+    Stadt("Kreis Recklinghausen", 620000, "https://kvrecklinghausen.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
 
     # Emscher-Lippe-Städte
-    Stadt("Bottrop", 116000, "https://ratsinfo-bottrop.de", SystemTyp.RATSINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Castrop-Rauxel", 73000, "https://castroprauxel.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Datteln", 34000, "https://datteln.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Dorsten", 75000, "https://dorsten.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Gelsenkirchen", 261000, "https://ratsinformation.gelsenkirchen.de", SystemTyp.ALLRIS, Kreis.EMSCHERLIPPE),
-    Stadt("Gladbeck", 76000, "https://gladbeck.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Haltern am See", 37000, "https://haltern.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Herten", 61000, "https://herten.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Marl", 84000, "https://marl.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Oer-Erkenschwick", 29000, "https://oer-erkenschwick.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Recklinghausen", 112000, "https://stadt-recklinghausen.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
-    Stadt("Waltrop", 29000, "https://waltrop.gremien.info", SystemTyp.GREMIENINFO, Kreis.EMSCHERLIPPE),
+    Stadt("Bottrop", 116000, "https://ratsinfo-bottrop.de", SystemTyp.RATSINFO, Kreis.VERBAENDE),
+    Stadt("Castrop-Rauxel", 73000, "https://castroprauxel.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Datteln", 34000, "https://datteln.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Dorsten", 75000, "https://dorsten.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Gelsenkirchen", 261000, "https://ratsinformation.gelsenkirchen.de", SystemTyp.ALLRIS, Kreis.VERBAENDE),
+    Stadt("Gladbeck", 76000, "https://gladbeck.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Haltern am See", 37000, "https://haltern.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Herten", 61000, "https://herten.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Marl", 84000, "https://marl.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Oer-Erkenschwick", 29000, "https://oer-erkenschwick.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Recklinghausen", 112000, "https://stadt-recklinghausen.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
+    Stadt("Waltrop", 29000, "https://waltrop.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
 ]
+
+
+# Überörtliche Quellen: Name der Quelle ->
+# (Kurzname für Auswahl-Tags und Suche, Erläuterung, weitere Suchwörter).
+# Im Menü ihres Gebiets stehen sie getrennt von den Städten.
+UEBEROERTLICH = {
+    "Kreis Recklinghausen": ("Kreistag Recklinghausen", "nur Kreistag und Ausschüsse", "Kreisverwaltung Kreisausschuss Vest"),
+    "Regionalverband Ruhr (RVR)": ("RVR", "Ruhrparlament", "Regionalverband Ruhr Verbandsversammlung"),
+    "Verkehrsverbund Rhein-Ruhr (VRR)": ("VRR", "Zweckverband", "Verkehrsverbund Rhein-Ruhr Nahverkehr"),
+}
+
+# Gebiete ohne eigenen Kreistag: Beschriftung des Eintrags für alles und
+# Erläuterung in der Suche.
+SAMMELGEBIETE = {
+    Kreis.VERBAENDE: ("Alle vier", "Bottrop, Gelsenkirchen, RVR und VRR"),
+}
 
 
 def get_staedte_nach_typ(typ: SystemTyp) -> list[Stadt]:

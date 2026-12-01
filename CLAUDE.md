@@ -35,10 +35,23 @@ tail -20 launchd.log              # Letzte Aktualisierungen anzeigen
 
 ## Gremien (config.py)
 
-| Kreis-Enum | Inhalt |
-|------------|--------|
-| `UEBERREGIONAL` | RVR (`ruhrparlament.de`), VRR (`zvis.vrr.de`), Kreis Recklinghausen (`kvrecklinghausen.gremien.info`) |
-| `EMSCHERLIPPE` | Bottrop, Castrop-Rauxel, Datteln, Dorsten, Gelsenkirchen, Gladbeck, Haltern, Herten, Marl, Oer-Erkenschwick, Recklinghausen, Waltrop |
+| Kreis-Enum | Menü | Inhalt |
+|------------|------|--------|
+| `RECKLINGHAUSEN` | Kreis Recklinghausen | Kreis Recklinghausen (Kreistag, `kvrecklinghausen.gremien.info`), Castrop-Rauxel, Datteln, Dorsten, Gladbeck, Haltern, Herten, Marl, Oer-Erkenschwick, Recklinghausen, Waltrop |
+| `VERBAENDE` | Kreisfreie Städte und Verbände | Bottrop, Gelsenkirchen, RVR (`ruhrparlament.de`), VRR (`zvis.vrr.de`) |
+
+Bis 12/2026 hießen die Gebiete `UEBERREGIONAL` und `EMSCHERLIPPE`, die Kreisverwaltung stand bei den Verbänden.
+
+## Oberfläche (seit 12/2026, übernommen vom Ratsblick Münsterland)
+
+Suche, Aufklappmenüs und Gestaltung stammen aus `../ms` (dort in `CLAUDE.md`, Abschnitt HTML-Dashboard, ausführlich beschrieben). CSS und JavaScript liegen in `vorlage/ratsblick.css` und `vorlage/ratsblick.js` und werden in jede Seite eingebettet. `vorlage/ratsblick.js` ist bis auf die Kalender-Kennung gleich mit dem Münsterland-Stand; Änderungen dort bitte in beiden Projekten nachziehen.
+
+EL-spezifisch:
+- Zwei Menüs statt fünf. "Kreis Recklinghausen" hat oben "Ganzer Kreis" und "Nur Kreistag und Ausschüsse", darunter die zehn Städte. "Kreisfreie Städte und Verbände" ist ein Sammelgebiet ohne Kreistag (`config.SAMMELGEBIETE`: Beschriftung "Alle vier" und Erläuterung).
+- `config.UEBEROERTLICH`: Kurznamen und Suchwörter für Kreistag, RVR ("Ruhrparlament") und VRR.
+- Zwei Gebietsfarben (`--k-kreis`, `--k-verbaende`) in `vorlage/ratsblick.css`.
+- Titel "Ratsblick Emscher-Lippe", der RSS-Feed heißt weiter "Politikradar Emscher-Lippe". Lupe-Link unverändert `ratsinfo-lesen.reporter.ruhr`.
+- Tests: `venv/bin/pytest tests/` (die Filterlogik braucht node, sonst übersprungen).
 
 ## Scraper-Besonderheiten (EL-spezifisch)
 

@@ -10,6 +10,7 @@ Verwendung:
 """
 
 import html as html_mod
+import json
 import os
 import webbrowser
 import calendar
@@ -21,9 +22,99 @@ from xml.sax.saxutils import escape as xml_escape
 from email.utils import format_datetime
 from zoneinfo import ZoneInfo
 
-from config import STAEDTE, SystemTyp, Kreis, get_staedte_nach_typ
+from config import (STAEDTE, UEBEROERTLICH, SAMMELGEBIETE, SystemTyp, Kreis,
+                    get_staedte_nach_typ, get_staedte_nach_kreis)
 from scraper import SessionNetScraper, RatsinfoScraper, AllrisScraper, GremienInfoScraper, Termin
 from scraper.base import sicherer_link
+
+
+WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+
+VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vorlage')
+
+
+def lies_vorlage(name: str) -> str:
+    """Liest CSS oder JS aus vorlage/. Die Dateien werden in jede Seite
+    eingebettet, damit die Seiten eigenständig bleiben."""
+    with open(os.path.join(VORLAGE, name), encoding='utf-8') as f:
+        return f.read()
+
+
+def filter_daten() -> dict:
+    """Gebiete, ihre Quellen und die überörtlichen Quellen für Suche und Menüs
+    (aus config.py, unabhängig vom Monat, damit ein Filter beim Monatswechsel
+    gültig bleibt)."""
+    kreise = []
+    for kreis in Kreis:
+        staedte = sorted(s.name for s in get_staedte_nach_kreis(kreis))
+        if kreis in SAMMELGEBIETE:
+            hinweis = SAMMELGEBIETE[kreis][1]
+        else:
+            hinweis = f'ganzer Kreis: {len(staedte) - 1} Kommunen und Kreistag'
+        kreise.append({'name': kreis.value, 'hinweis': hinweis, 'staedte': staedte})
+    return {
+        'kreise': kreise,
+        'ueberoertlich': [
+            {'name': name, 'kurz': kurz, 'hinweis': hinweis, 'alias': alias}
+            for name, (kurz, hinweis, alias) in UEBEROERTLICH.items()
+        ],
+    }
+
+
+def gebiets_menues(termine_je_stadt: dict) -> str:
+    """Ein Aufklappmenü je Gebiet. Oben "Ganzer Kreis" und der Kreis selbst
+    (Kreistag), darunter alle Kommunen zum Ankreuzen, auch solche ohne Termine
+    im Monat (der Filter soll beim Monatswechsel gültig bleiben)."""
+    esc = html_mod.escape
+
+    def eintrag(attribut: str, wert: str, text: str, hinweis: str, zahl: int, klasse: str = '') -> str:
+        hinweis_html = f' <span class="menue-hinweis">{esc(hinweis)}</span>' if hinweis else ''
+        leer = ' menue-leer' if zahl == 0 else ''
+        return (f'<label class="menue-eintrag{klasse}{leer}">'
+                f'<input type="checkbox" {attribut}="{esc(wert)}">'
+                f'<span class="menue-text">{esc(text)}{hinweis_html}</span>'
+                f'<span class="menue-anzahl">{zahl}</span></label>\n')
+
+    menues = ''
+    for kreis in Kreis:
+        namen = [s.name for s in get_staedte_nach_kreis(kreis)]
+        gesamt = sum(termine_je_stadt.get(n, 0) for n in namen)
+        ueber = [n for n in UEBEROERTLICH if n in namen]
+        kommunen = sorted(n for n in namen if n not in ueber)
+        if kreis in SAMMELGEBIETE:
+            # Sammelgebiet ohne Kreistag: Städte zuerst, dann die Verbände
+            alle_text, oben, unten = SAMMELGEBIETE[kreis][0], kommunen + ueber, []
+        else:
+            alle_text, oben, unten = 'Ganzer Kreis', ueber, kommunen
+        liste = eintrag('data-kreis', kreis.value, alle_text, '', gesamt, ' menue-alle')
+        for n in oben:
+            if n == kreis.value:
+                liste += eintrag('data-ort', n, 'Nur Kreistag und Ausschüsse', '', termine_je_stadt.get(n, 0), ' menue-oben')
+            else:
+                hinweis = UEBEROERTLICH[n][1] if n in UEBEROERTLICH else ''
+                liste += eintrag('data-ort', n, n, hinweis, termine_je_stadt.get(n, 0), ' menue-oben')
+        if unten:
+            liste += '<div class="menue-kommunen">\n'
+            for n in unten:
+                liste += eintrag('data-ort', n, n, '', termine_je_stadt.get(n, 0))
+            liste += '</div>\n'
+        kennung = 'menue-' + kreis.name.lower()
+        menues += f'''<div class="menue" data-kreis="{esc(kreis.value)}">
+<button type="button" class="menue-knopf" aria-expanded="false" aria-controls="{kennung}">
+<span class="menue-name">{esc(kreis.value)}</span><span class="menue-wahl" hidden></span><span class="menue-pfeil" aria-hidden="true"></span>
+</button>
+<div class="menue-liste" id="{kennung}" role="group" aria-label="{esc(kreis.value)}" hidden>
+{liste}</div>
+</div>
+'''
+    return menues
+
+
+def json_fuer_html(daten) -> str:
+    """JSON für einen <script type="application/json">-Block: ohne <, > und &,
+    damit kein Inhalt das Skript-Element beenden kann."""
+    return (json.dumps(daten, ensure_ascii=False)
+            .replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026'))
 
 
 def dateiname_fuer_monat(jahr: int, monat: int) -> str:
@@ -133,29 +224,34 @@ def generiere_html(termine: list[Termin], jahr: int, monat: int,
     # Alle Städte für Filter sammeln
     alle_staedte = sorted(set(t.stadt for t in termine))
 
-    # Kreiszuordnung erstellen (für Städte mit Terminen)
+    # Kreiszuordnung und Terminzahl je Quelle
     stadt_zu_kreis = {s.name: s.kreis for s in STAEDTE}
-    kreis_staedte = {kreis: [] for kreis in Kreis}
-    for stadt in alle_staedte:
-        kreis = stadt_zu_kreis.get(stadt)
-        if kreis:
-            kreis_staedte[kreis].append(stadt)
+    termine_je_stadt = {}
+    for t in termine:
+        termine_je_stadt[t.stadt] = termine_je_stadt.get(t.stadt, 0) + 1
 
     # Termine-HTML generieren
     termine_html = ""
     for datum_key in sorted(termine_nach_datum.keys()):
         tage_termine = termine_nach_datum[datum_key]
         datum_obj = datetime.strptime(datum_key, '%Y-%m-%d')
-        datum_formatiert = tage_termine[0].datum_formatiert()
+        wochentag = WOCHENTAGE[datum_obj.weekday()]
+        anzahl = len(tage_termine)
+        anzahl_text = f"{anzahl} Termin" if anzahl == 1 else f"{anzahl} Termine"
 
         termine_html += f'''
-        <div class="datum-gruppe" id="datum-{datum_key}">
-            <div class="datum-header">{datum_formatiert}</div>
+        <section class="datum-gruppe" id="datum-{datum_key}">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">{wochentag}</span>
+                <span class="datum-tag">{datum_obj.day}. {monatsnamen[datum_obj.month]}</span>
+                <span class="datum-zahl">{anzahl_text}</span>
+            </h2>
             <div class="termine-liste">
         '''
 
         for t in sorted(tage_termine, key=lambda x: x.uhrzeit):
-            abgesagt_class = ' abgesagt' if '[ABGESAGT]' in t.gremium else ''
+            abgesagt = '[ABGESAGT]' in t.gremium
+            abgesagt_class = ' abgesagt' if abgesagt else ''
             gremium_clean = t.gremium.replace('[ABGESAGT]', '').strip()
 
             # KI-Analyse-Button nur bei spezifischen Sitzungs-URLs (nicht si0046-Monatsübersichten)
@@ -170,48 +266,35 @@ def generiere_html(termine: list[Termin], jahr: int, monat: int,
                 gremium_html = f'<a href="{esc(link)}" target="_blank">{esc(gremium_clean)}</a>'
             else:
                 gremium_html = esc(gremium_clean)
+            kreis = stadt_zu_kreis.get(t.stadt)
+            kreis_name = kreis.value if kreis else ''
             termine_html += f'''
-                <div class="termin{abgesagt_class}" data-stadt="{esc(t.stadt)}">
+                <div class="termin{abgesagt_class}" data-stadt="{esc(t.stadt)}" data-kreis="{esc(kreis_name)}" data-gremium="{esc(gremium_clean)}">
                     <div class="termin-zeit">{esc(t.uhrzeit)}</div>
                     <div class="termin-info">
+                        <div class="termin-stadt">{esc(t.stadt)}</div>
                         <div class="termin-gremium">
                             {gremium_html}
+                            {'<span class="abgesagt-marke">Abgesagt</span>' if abgesagt else ''}
                             {ki_button}
                         </div>
-                        <div class="termin-stadt">{esc(t.stadt)}</div>
                         {f'<div class="termin-ort">{esc(t.ort)}</div>' if t.ort else ''}
                     </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
                 </div>
             '''
 
         termine_html += '''
             </div>
             <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
-        </div>
+        </section>
         '''
 
-    # Filter-Optionen pro Kreis generieren
-    def generiere_dropdown(label: str, staedte: list[str], dropdown_id: str) -> str:
-        """Generiert ein einzelnes Filter-Dropdown."""
-        options = f'<option value="">{label}</option>'
-        for stadt in sorted(staedte):
-            options += f'<option value="{html_mod.escape(stadt)}">{html_mod.escape(stadt)}</option>'
-        return f'''
-            <div class="filter-group">
-                <label class="filter-label">{label}</label>
-                <select class="kreis-filter" id="{dropdown_id}" onchange="filterTermine()">
-                    {options}
-                </select>
-            </div>'''
+    menues_html = gebiets_menues(termine_je_stadt)
 
-    # Dropdowns pro Kreis generieren
-    filter_dropdowns = ""
-    for kreis in Kreis:
-        staedte_im_kreis = kreis_staedte.get(kreis, [])
-        if staedte_im_kreis:
-            label = kreis.value
-            dropdown_id = f"filter-{kreis.name.lower()}"
-            filter_dropdowns += generiere_dropdown(label, staedte_im_kreis, dropdown_id)
+    css = lies_vorlage('ratsblick.css')
+    js = lies_vorlage('ratsblick.js')
+    daten_json = json_fuer_html(filter_daten())
 
     # Monatsnavigation
     prev_monat = monat - 1 if monat > 1 else 12
@@ -238,425 +321,17 @@ def generiere_html(termine: list[Termin], jahr: int, monat: int,
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ratstermine {monatsnamen[monat]} {jahr}</title>
+    <title>Ratsblick Emscher-Lippe - {monatsnamen[monat]} {jahr}</title>
     <link rel="alternate" type="application/rss+xml" title="Politikradar Emscher-Lippe" href="feed.xml">
     <style>
-        :root {{
-            --bg-color: #f5f5f7;
-            --card-bg: #ffffff;
-            --text-color: #1d1d1f;
-            --text-secondary: #86868b;
-            --border-color: #d2d2d7;
-            --accent-color: #0066cc;
-            --hover-color: #f0f0f5;
-        }}
-
-        @media (prefers-color-scheme: dark) {{
-            :root {{
-                --bg-color: #1d1d1f;
-                --card-bg: #2d2d2f;
-                --text-color: #f5f5f7;
-                --text-secondary: #a1a1a6;
-                --border-color: #424245;
-                --accent-color: #2997ff;
-                --hover-color: #3a3a3c;
-            }}
-        }}
-
-        * {{
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }}
-
-        body {{
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.5;
-            padding: 20px;
-        }}
-
-        .container {{
-            max-width: 900px;
-            margin: 0 auto;
-        }}
-
-        header {{
-            text-align: center;
-            margin-bottom: 30px;
-        }}
-
-        h1 {{
-            font-size: 2rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }}
-
-        .nav {{
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 20px;
-        }}
-
-        .nav-btn {{
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            color: var(--accent-color);
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            text-decoration: none;
-        }}
-
-        .nav-btn:hover {{
-            background: var(--hover-color);
-        }}
-
-        .nav-btn.disabled {{
-            opacity: 0.3;
-            pointer-events: none;
-            cursor: default;
-        }}
-
-        .monat-titel {{
-            font-size: 1.2rem;
-            font-weight: 500;
-        }}
-
-        .filter-container {{
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.5);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            transition: box-shadow 0.2s;
-        }}
-
-        @media (prefers-color-scheme: dark) {{
-            .filter-container {{
-                background: rgba(45, 45, 47, 0.5);
-            }}
-        }}
-
-        .filter-container.is-sticky {{
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-            border-radius: 0 0 10px 10px;
-        }}
-
-        .filter-header {{
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 5px;
-        }}
-
-        .filter-header h3 {{
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-color);
-        }}
-
-        .filter-reset {{
-            background: none;
-            border: none;
-            color: var(--accent-color);
-            font-size: 13px;
-            cursor: pointer;
-            padding: 4px 8px;
-        }}
-
-        .filter-reset:hover {{
-            text-decoration: underline;
-        }}
-
-        .filter-search {{
-            position: relative;
-            margin-bottom: 10px;
-        }}
-
-        .filter-search input {{
-            width: 100%;
-            padding: 10px 40px 10px 15px;
-            font-size: 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background: var(--bg-color);
-            color: var(--text-color);
-            transition: border-color 0.2s;
-        }}
-
-        .filter-search input:focus {{
-            outline: none;
-            border-color: var(--accent-color);
-        }}
-
-        .filter-search .search-icon {{
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 18px;
-            opacity: 0.5;
-            pointer-events: none;
-        }}
-
-        .filter-dropdowns {{
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }}
-
-        .filter-group {{
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            flex: 1;
-            min-width: 140px;
-        }}
-
-        .filter-label {{
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-secondary);
-        }}
-
-        .kreis-filter {{
-            width: 100%;
-            padding: 6px 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background: var(--bg-color);
-            color: var(--text-color);
-            font-size: 13px;
-        }}
-
-        .filter-stats {{
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 10px;
-            border-top: 1px solid var(--border-color);
-            margin-top: 5px;
-        }}
-
-        .stats {{
-            font-size: 13px;
-            color: var(--text-secondary);
-        }}
-
-        .active-filters {{
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }}
-
-        .filter-tag {{
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 8px;
-            background: var(--accent-color);
-            color: white;
-            border-radius: 12px;
-            font-size: 12px;
-        }}
-
-        .filter-tag button {{
-            background: none;
-            border: none;
-            color: white;
-            cursor: pointer;
-            font-size: 14px;
-            line-height: 1;
-            padding: 0;
-            margin-left: 2px;
-        }}
-
-        .datum-gruppe {{
-            margin-bottom: 20px;
-        }}
-
-        .datum-header {{
-            font-weight: 600;
-            font-size: 1rem;
-            padding: 10px 15px;
-            background: var(--accent-color);
-            color: white;
-            border-radius: 10px 10px 0 0;
-        }}
-
-        .termine-liste {{
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-top: none;
-            border-radius: 0 0 10px 10px;
-        }}
-
-        .termin {{
-            display: flex;
-            padding: 12px 15px;
-            border-bottom: 1px solid var(--border-color);
-            transition: background 0.2s;
-        }}
-
-        .termin:last-child {{
-            border-bottom: none;
-        }}
-
-        .termin:hover {{
-            background: var(--hover-color);
-        }}
-
-        .termin.abgesagt {{
-            opacity: 0.5;
-            text-decoration: line-through;
-        }}
-
-        .termin-zeit {{
-            width: 80px;
-            font-weight: 500;
-            color: var(--accent-color);
-            flex-shrink: 0;
-        }}
-
-        .termin-info {{
-            flex: 1;
-        }}
-
-        .termin-gremium {{
-            font-weight: 500;
-            margin-bottom: 2px;
-        }}
-
-        .termin-gremium a {{
-            color: var(--text-color);
-            text-decoration: none;
-        }}
-
-        .termin-gremium a:hover {{
-            color: var(--accent-color);
-            text-decoration: underline;
-        }}
-
-        .ki-btn {{
-            margin-left: 8px;
-            text-decoration: none;
-            font-size: 0.9em;
-            opacity: 0.6;
-            transition: opacity 0.2s, transform 0.2s;
-            display: inline-block;
-        }}
-
-        .ki-btn:hover {{
-            opacity: 1;
-            transform: scale(1.2);
-            text-decoration: none;
-        }}
-
-        .termin-stadt {{
-            font-size: 13px;
-            color: var(--text-secondary);
-        }}
-
-        .termin-ort {{
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-style: italic;
-        }}
-
-        .kalender {{
-            width: 100%;
-            max-width: 400px;
-            margin: 0 auto 25px;
-            border-collapse: collapse;
-            text-align: center;
-        }}
-
-        .kalender th {{
-            padding: 6px;
-            font-size: 13px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }}
-
-        .kalender td {{
-            padding: 6px;
-            font-size: 14px;
-            border-radius: 6px;
-        }}
-
-        .kalender .kal-leer {{
-            color: var(--text-secondary);
-            opacity: 0.5;
-        }}
-
-        .kalender .kal-link {{
-            display: inline-block;
-            width: 32px;
-            height: 32px;
-            line-height: 32px;
-            border-radius: 50%;
-            background: var(--accent-color);
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-        }}
-
-        .kalender .kal-link:hover {{
-            opacity: 0.8;
-        }}
-
-        .zurueck-link {{
-            text-align: right;
-            padding: 6px 15px;
-            font-size: 13px;
-        }}
-
-        .zurueck-link a {{
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 500;
-        }}
-
-        .zurueck-link a:hover {{
-            color: var(--accent-color);
-        }}
-
-        .keine-termine {{
-            text-align: center;
-            padding: 40px;
-            color: var(--text-secondary);
-        }}
-
-        .hidden {{
-            display: none !important;
-        }}
-
-        footer {{
-            text-align: center;
-            margin-top: 30px;
-            padding: 20px;
-            color: var(--text-secondary);
-            font-size: 12px;
-        }}
+{css}
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container" data-monat="{jahr}-{monat:02d}">
         <header>
-            <h1>Politikradar Emscher-Lippe</h1>
+            <p class="dachzeile">Politikradar &middot; Sitzungstermine aus {len(STAEDTE)} Räten, Kreistag und Verbänden</p>
+            <h1>Ratsblick Emscher-Lippe</h1>
             <div class="nav">
                 <a href="{prev_link}" class="nav-btn{prev_class}">&larr; {monatsnamen[prev_monat]}</a>
                 <span class="monat-titel">{monatsnamen[monat]} {jahr}</span>
@@ -664,201 +339,65 @@ def generiere_html(termine: list[Termin], jahr: int, monat: int,
             </div>
         </header>
 
-        {kalender_html}
+        <div class="layout">
+            <aside class="seitenspalte" aria-label="Monatskalender">
+                <details class="kal-klapp" id="kal-klapp" open>
+                    <summary>Monatskalender</summary>
+                    {kalender_html}
+                </details>
+            </aside>
 
-        <div class="filter-container">
-            <div class="filter-header">
-                <h3>Filter nach Kommune</h3>
-                <button class="filter-reset" onclick="resetFilter()">Alle zurücksetzen</button>
-            </div>
-
-            <!-- Suchfeld -->
-            <div class="filter-search">
-                <input type="text"
-                       id="search-input"
-                       placeholder="Schnellsuche: Stadt eingeben (z.B. Greven, Münster...)"
-                       oninput="searchTermine()"
-                       autocomplete="off">
-                <span class="search-icon">🔍</span>
-            </div>
-
-            <div class="filter-dropdowns">
-                {filter_dropdowns}
-            </div>
-            <div class="filter-stats">
-                <div class="active-filters" id="active-filters"></div>
-                <div class="stats">
-                    <span id="termine-count">{len(termine)}</span> von {len(termine)} Terminen
+            <div class="hauptspalte">
+                <div class="filter-kopf">
+                    <div class="zeitraum" id="zeitraum" role="group" aria-label="Zeitraum" hidden>
+                        <button type="button" class="zeit-knopf" data-zeit="" aria-pressed="true">Ganzer Monat</button>
+                        <button type="button" class="zeit-knopf" data-zeit="abheute" aria-pressed="false">Ab heute</button>
+                        <button type="button" class="zeit-knopf" data-zeit="heute" aria-pressed="false">Heute</button>
+                        <button type="button" class="zeit-knopf" data-zeit="morgen" aria-pressed="false">Morgen</button>
+                        <button type="button" class="zeit-knopf" data-zeit="woche" aria-pressed="false">Diese Woche</button>
+                    </div>
+                    <div class="gebiete" id="gebiete" role="group" aria-label="Nach Gebiet und Kommune filtern">
+                        {menues_html}
+                    </div>
                 </div>
+
+                <div class="filter-container" id="filter">
+                    <div class="suche">
+                        <label class="sr-only" for="suche-eingabe">Kommune, Kreis oder Gremium suchen</label>
+                        <input type="search" id="suche-eingabe" class="suche-eingabe"
+                               placeholder="Kommune, Kreis oder Gremium suchen"
+                               role="combobox" aria-expanded="false" aria-controls="suche-vorschlaege"
+                               aria-autocomplete="list" autocomplete="off" spellcheck="false">
+                        <ul id="suche-vorschlaege" class="suche-vorschlaege" role="listbox" hidden></ul>
+                    </div>
+                    <div class="filter-stats">
+                        <div class="active-filters" id="active-filters"></div>
+                        <div class="filter-rechts">
+                            <button type="button" class="chip schalter" id="schalter-abgesagt" aria-pressed="false">Ohne Abgesagte</button>
+                            <button type="button" class="filter-reset" id="filter-reset" hidden>Alle zurücksetzen</button>
+                            <div class="stats" aria-live="polite">
+                                <span id="termine-count">{len(termine)}</span> von {len(termine)} Terminen
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <main id="termine-container">
+                    {termine_html if termine else '<div class="keine-termine">Keine Termine gefunden</div>'}
+                    <div class="keine-termine" id="keine-treffer" hidden>Keine Termine für diese Auswahl.</div>
+                </main>
             </div>
         </div>
 
-        <main id="termine-container">
-            {termine_html if termine else '<div class="keine-termine">Keine Termine gefunden</div>'}
-        </main>
-
         <footer>
-            Generiert am {datetime.now().strftime('%d.%m.%Y um %H:%M Uhr')}<br>
-            Daten aus {len(alle_staedte)} Ratsinformationssystemen<br>
-            <a href="feed.xml" style="color: var(--accent); text-decoration: none;">&#x25CF; RSS-Feed</a>
+            Stand {datetime.now().strftime('%d.%m.%Y, %H:%M Uhr')} &middot; in diesem Monat Termine aus {len(alle_staedte)} Quellen<br>
+            <a href="feed.xml" style="color: var(--accent-color); text-decoration: none;">&#x25CF; RSS-Feed</a>
         </footer>
     </div>
 
+    <script type="application/json" id="rb-daten">{daten_json}</script>
     <script>
-        function filterTermine() {{
-            // Alle ausgewählten Städte aus allen Dropdowns sammeln
-            const selects = document.querySelectorAll('.kreis-filter');
-            const gewaehlteStaedte = [];
-
-            selects.forEach(select => {{
-                if (select.value) {{
-                    gewaehlteStaedte.push(select.value);
-                }}
-            }});
-
-            // Termine filtern
-            const termine = document.querySelectorAll('.termin');
-            let sichtbar = 0;
-
-            termine.forEach(t => {{
-                const zeigen = gewaehlteStaedte.length === 0 ||
-                               gewaehlteStaedte.includes(t.dataset.stadt);
-                t.classList.toggle('hidden', !zeigen);
-                if (zeigen) sichtbar++;
-            }});
-
-            document.getElementById('termine-count').textContent = sichtbar;
-
-            // Leere Datum-Gruppen ausblenden
-            document.querySelectorAll('.datum-gruppe').forEach(g => {{
-                const sichtbareTermine = g.querySelectorAll('.termin:not(.hidden)');
-                g.classList.toggle('hidden', sichtbareTermine.length === 0);
-            }});
-
-            // Aktive Filter als Tags anzeigen
-            updateFilterTags(gewaehlteStaedte);
-        }}
-
-        function updateFilterTags(staedte) {{
-            const container = document.getElementById('active-filters');
-            if (staedte.length === 0) {{
-                container.innerHTML = '';
-                return;
-            }}
-            container.replaceChildren(...staedte.map(stadt =>
-                filterTag(stadt, () => removeFilter(stadt))
-            ));
-        }}
-
-        // Filter-Tag per DOM statt innerHTML: Stadt und Suchbegriff landen nur
-        // als Text im Dokument (Audit 10.10.2026, Befund #12).
-        function filterTag(text, onRemove) {{
-            const tag = document.createElement('span');
-            tag.className = 'filter-tag';
-            tag.textContent = text;
-            const button = document.createElement('button');
-            button.textContent = '\u00d7';
-            button.addEventListener('click', onRemove);
-            tag.appendChild(button);
-            return tag;
-        }}
-
-        function removeFilter(stadt) {{
-            // Finde das Dropdown mit dieser Stadt und setze es zurück
-            document.querySelectorAll('.kreis-filter').forEach(select => {{
-                if (select.value === stadt) {{
-                    select.value = '';
-                }}
-            }});
-            filterTermine();
-        }}
-
-        function resetFilter() {{
-            document.querySelectorAll('.kreis-filter').forEach(select => {{
-                select.value = '';
-            }});
-            document.getElementById('search-input').value = '';
-            filterTermine();
-        }}
-
-        function searchTermine() {{
-            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
-
-            // Wenn Suchfeld leer ist, nutze normale Dropdown-Filter
-            if (searchTerm === '') {{
-                filterTermine();
-                return;
-            }}
-
-            // Alle Dropdowns zurücksetzen wenn gesucht wird
-            document.querySelectorAll('.kreis-filter').forEach(select => {{
-                select.value = '';
-            }});
-
-            // Filter nach Suchbegriff
-            const allTermine = document.querySelectorAll('.termin');
-            let visibleCount = 0;
-
-            allTermine.forEach(termin => {{
-                const stadt = termin.getAttribute('data-stadt').toLowerCase();
-
-                if (stadt.includes(searchTerm)) {{
-                    termin.style.display = '';
-                    visibleCount++;
-                }} else {{
-                    termin.style.display = 'none';
-                }}
-            }});
-
-            // Datum-Gruppen ausblenden, wenn alle Termine darin versteckt sind
-            document.querySelectorAll('.datum-gruppe').forEach(gruppe => {{
-                const sichtbareTermine = gruppe.querySelectorAll('.termin:not([style*="display: none"])');
-                if (sichtbareTermine.length === 0) {{
-                    gruppe.style.display = 'none';
-                }} else {{
-                    gruppe.style.display = '';
-                }}
-            }});
-
-            // Zähler aktualisieren
-            const totalCount = allTermine.length;
-            document.getElementById('termine-count').textContent = visibleCount;
-
-            // Active Filter anzeigen (Suchbegriff als Tag)
-            const container = document.getElementById('active-filters');
-            if (searchTerm) {{
-                container.replaceChildren(filterTag('Suche: ' + searchTerm, () => {{
-                    document.getElementById('search-input').value = '';
-                    filterTermine();
-                }}));
-            }} else {{
-                container.innerHTML = '';
-            }}
-        }}
-
-        // Sticky-Shadow für Filterleiste
-        const filterContainer = document.querySelector('.filter-container');
-        const observer = new IntersectionObserver(
-            ([e]) => filterContainer.classList.toggle('is-sticky', e.intersectionRatio < 1),
-            {{ threshold: [1] }}
-        );
-        observer.observe(filterContainer);
-
-        // Zum heutigen oder nächsten Datum mit Terminen springen (nur wenn kein Anker in der URL)
-        if (!window.location.hash) {{
-            const heute = new Date();
-            heute.setHours(0, 0, 0, 0);
-            const gruppen = Array.from(document.querySelectorAll('.datum-gruppe'))
-                .map(el => ({{ el, datum: new Date(el.id.replace('datum-', '')) }}))
-                .filter(x => x.datum >= heute)
-                .sort((a, b) => a.datum - b.datum);
-            if (gruppen.length > 0) {{
-                const ziel = gruppen[0].el;
-                const offset = filterContainer.offsetHeight + 12;
-                const top = ziel.getBoundingClientRect().top + window.scrollY - offset;
-                window.scrollTo({{ top, behavior: 'smooth' }});
-            }}
-        }}
+{js}
     </script>
 </body>
 </html>'''
