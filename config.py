@@ -16,11 +16,13 @@ class Kreis(Enum):
     """Gebiete im Emscher-Lippe-Raum, in der Reihenfolge der Filter-Menüs.
 
     Die Kreisverwaltung gehört zum Kreis Recklinghausen (seit 12/2026), damit
-    der Filter "Ganzer Kreis" auch den Kreistag zeigt. Das zweite Menü sammelt
-    die kreisfreien Städte und die Verbände.
+    der Filter "Ganzer Kreis" auch den Kreistag zeigt. Unter REGION stehen die
+    überörtlichen Stellen: RVR, VRR, LWL und die drei Bezirksregierungen
+    (Münster, Arnsberg, Düsseldorf; Entscheidung des Nutzers vom 01.12.2026).
     """
     RECKLINGHAUSEN = "Kreis Recklinghausen"
-    VERBAENDE = "Kreisfreie Städte und Verbände"
+    STAEDTE = "Bottrop und Gelsenkirchen"
+    REGION = "Region und Verbände"
 
 
 @dataclass
@@ -42,17 +44,24 @@ def erkenne_systemtyp(url: str) -> SystemTyp:
 
 
 STAEDTE = [
-    # Verbände und Kreisverwaltung
-    Stadt("Regionalverband Ruhr (RVR)", 0, "https://www.ruhrparlament.de", SystemTyp.GREMIENINFO, Kreis.VERBAENDE),
-    Stadt("Verkehrsverbund Rhein-Ruhr (VRR)", 0, "https://zvis.vrr.de/bi/si0046.asp", SystemTyp.SESSIONNET, Kreis.VERBAENDE),
+    # Region und Verbände
+    Stadt("Regionalverband Ruhr (RVR)", 0, "https://www.ruhrparlament.de", SystemTyp.GREMIENINFO, Kreis.REGION),
+    Stadt("Verkehrsverbund Rhein-Ruhr (VRR)", 0, "https://zvis.vrr.de/bi/si0046.asp", SystemTyp.SESSIONNET, Kreis.REGION),
+    # LWL: ALLRIS hinter dem Bot-Schutz Anubis (scraper/anubis.py, wie im Münsterland-Projekt)
+    Stadt("LWL", 0, "https://allris.lwl.org/public/", SystemTyp.ALLRIS, Kreis.REGION),
+    # Regionalräte der Bezirksregierungen (SD.NET RIM auf eigener Domain, 12/2026 ohne WAF)
+    Stadt("Bezirksregierung Münster", 0, "https://www.regionalrat-muenster.nrw.de/", SystemTyp.RATSINFO, Kreis.REGION),
+    Stadt("Bezirksregierung Arnsberg", 0, "https://www.regionalrat-arnsberg.nrw.de/", SystemTyp.RATSINFO, Kreis.REGION),
+    Stadt("Bezirksregierung Düsseldorf", 0, "https://www.regionalrat-duesseldorf.nrw.de/", SystemTyp.RATSINFO, Kreis.REGION),
+    # Kreisverwaltung
     Stadt("Kreis Recklinghausen", 620000, "https://kvrecklinghausen.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
 
     # Emscher-Lippe-Städte
-    Stadt("Bottrop", 116000, "https://ratsinfo-bottrop.de", SystemTyp.RATSINFO, Kreis.VERBAENDE),
+    Stadt("Bottrop", 116000, "https://ratsinfo-bottrop.de", SystemTyp.RATSINFO, Kreis.STAEDTE),
     Stadt("Castrop-Rauxel", 73000, "https://castroprauxel.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
     Stadt("Datteln", 34000, "https://datteln.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
     Stadt("Dorsten", 75000, "https://dorsten.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
-    Stadt("Gelsenkirchen", 261000, "https://ratsinformation.gelsenkirchen.de", SystemTyp.ALLRIS, Kreis.VERBAENDE),
+    Stadt("Gelsenkirchen", 261000, "https://ratsinformation.gelsenkirchen.de", SystemTyp.ALLRIS, Kreis.STAEDTE),
     Stadt("Gladbeck", 76000, "https://gladbeck.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
     Stadt("Haltern am See", 37000, "https://haltern.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
     Stadt("Herten", 61000, "https://herten.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
@@ -70,12 +79,17 @@ UEBEROERTLICH = {
     "Kreis Recklinghausen": ("Kreistag Recklinghausen", "nur Kreistag und Ausschüsse", "Kreisverwaltung Kreisausschuss Vest"),
     "Regionalverband Ruhr (RVR)": ("RVR", "Ruhrparlament", "Regionalverband Ruhr Verbandsversammlung"),
     "Verkehrsverbund Rhein-Ruhr (VRR)": ("VRR", "Zweckverband", "Verkehrsverbund Rhein-Ruhr Nahverkehr"),
+    "LWL": ("LWL", "Landschaftsverband Westfalen-Lippe", "Landschaftsversammlung Landschaftsausschuss"),
+    "Bezirksregierung Münster": ("Bezirksregierung Münster", "Regionalrat", "Regierungsbezirk"),
+    "Bezirksregierung Arnsberg": ("Bezirksregierung Arnsberg", "Regionalrat", "Regierungsbezirk"),
+    "Bezirksregierung Düsseldorf": ("Bezirksregierung Düsseldorf", "Regionalrat", "Regierungsbezirk"),
 }
 
 # Gebiete ohne eigenen Kreistag: Beschriftung des Eintrags für alles und
 # Erläuterung in der Suche.
 SAMMELGEBIETE = {
-    Kreis.VERBAENDE: ("Alle vier", "Bottrop, Gelsenkirchen, RVR und VRR"),
+    Kreis.STAEDTE: ("Beide Städte", "kreisfreie Städte"),
+    Kreis.REGION: ("Alle", "RVR, VRR, LWL und Bezirksregierungen"),
 }
 
 

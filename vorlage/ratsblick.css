@@ -18,7 +18,8 @@
 
     /* Randmarken der Gebiete */
     --k-kreis: #0066cc;
-    --k-verbaende: #b35c00;
+    --k-staedte: #b35c00;
+    --k-region: #2e7d32;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,7 +34,8 @@
         --leiste-bg: rgba(45, 45, 47, 0.82);
 
         --k-kreis: #2997ff;
-        --k-verbaende: #f0a04b;
+        --k-staedte: #f0a04b;
+        --k-region: #6fcf73;
     }
 }
 
@@ -276,7 +278,7 @@ h1 {
     position: relative;
     z-index: 150;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
 }
 
@@ -461,7 +463,8 @@ h1 {
 }
 
 [data-kreis="Kreis Recklinghausen"] { --kreis: var(--k-kreis); }
-[data-kreis="Kreisfreie Städte und Verbände"] { --kreis: var(--k-verbaende); }
+[data-kreis="Bottrop und Gelsenkirchen"] { --kreis: var(--k-staedte); }
+[data-kreis="Region und Verbände"] { --kreis: var(--k-region); }
 
 /* ---------- Suchleiste (klebt oben) ---------- */
 

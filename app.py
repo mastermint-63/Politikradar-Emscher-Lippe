@@ -26,6 +26,7 @@ from config import (STAEDTE, UEBEROERTLICH, SAMMELGEBIETE, SystemTyp, Kreis,
                     get_staedte_nach_typ, get_staedte_nach_kreis)
 from scraper import SessionNetScraper, RatsinfoScraper, AllrisScraper, GremienInfoScraper, Termin
 from scraper.base import sicherer_link
+from scraper import anubis
 
 
 WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
@@ -330,7 +331,7 @@ def generiere_html(termine: list[Termin], jahr: int, monat: int,
 <body>
     <div class="container" data-monat="{jahr}-{monat:02d}">
         <header>
-            <p class="dachzeile">Politikradar &middot; Sitzungstermine aus {len(STAEDTE)} Räten, Kreistag und Verbänden</p>
+            <p class="dachzeile">Politikradar &middot; Sitzungstermine aus {len(STAEDTE)} Räten, Verbänden und Behörden</p>
             <h1>Ratsblick Emscher-Lippe</h1>
             <div class="nav">
                 <a href="{prev_link}" class="nav-btn{prev_class}">&larr; {monatsnamen[prev_monat]}</a>
@@ -485,6 +486,12 @@ def main():
     basis_pfad = os.path.dirname(__file__)
     erster_dateiname = None
     alle_fehler = []
+
+    # ALLRIS-Systeme hinter dem Bot-Schutz Anubis (LWL): Freigabe-Cookie holen,
+    # Browserfenster nur, wenn das gespeicherte Cookie abläuft (~1x pro Woche)
+    anubis.vorbereiten([AllrisScraper(s.name, s.url).kalender_url
+                        for s in get_staedte_nach_typ(SystemTyp.ALLRIS)],
+                       AllrisScraper.HEADERS)
 
     for idx, (j, m) in enumerate(monate_liste):
         monatsnamen = ['', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',

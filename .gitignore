@@ -6,3 +6,6 @@ staedte_ohne_termine.txt
 .env
 .env.local
 venv/
+
+# Anubis-Freigabe-Cookie des LWL (scraper/anubis.py)
+data/

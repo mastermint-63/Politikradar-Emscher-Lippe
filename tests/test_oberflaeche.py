@@ -37,9 +37,13 @@ def test_kreisverwaltung_gehoert_zum_kreis():
     zuordnung = {s.name: s.kreis for s in STAEDTE}
     assert zuordnung['Kreis Recklinghausen'] is Kreis.RECKLINGHAUSEN
     assert zuordnung['Recklinghausen'] is Kreis.RECKLINGHAUSEN
-    assert {s.name for s in get_staedte_nach_kreis(Kreis.VERBAENDE)} == {
-        'Bottrop', 'Gelsenkirchen', 'Regionalverband Ruhr (RVR)', 'Verkehrsverbund Rhein-Ruhr (VRR)'}
+    assert [s.name for s in get_staedte_nach_kreis(Kreis.STAEDTE)] == ['Bottrop', 'Gelsenkirchen']
+    assert {s.name for s in get_staedte_nach_kreis(Kreis.REGION)} == {
+        'Regionalverband Ruhr (RVR)', 'Verkehrsverbund Rhein-Ruhr (VRR)',
+        'LWL', 'Bezirksregierung Münster', 'Bezirksregierung Arnsberg', 'Bezirksregierung Düsseldorf'}
     assert len(get_staedte_nach_kreis(Kreis.RECKLINGHAUSEN)) == 11
+    # jedes Sammelgebiet ist ein Gebiet ohne gleichnamige Quelle
+    assert set(SAMMELGEBIETE) == {Kreis.STAEDTE, Kreis.REGION}
 
 
 def test_filter_daten_enthalten_alle_quellen():
@@ -47,17 +51,18 @@ def test_filter_daten_enthalten_alle_quellen():
     assert [k['name'] for k in daten['kreise']] == [k.value for k in Kreis]
     assert sum(len(k['staedte']) for k in daten['kreise']) == len(STAEDTE)
     assert daten['kreise'][0]['hinweis'] == 'ganzer Kreis: 10 Kommunen und Kreistag'
-    assert daten['kreise'][1]['hinweis'] == SAMMELGEBIETE[Kreis.VERBAENDE][1]
+    assert daten['kreise'][1]['hinweis'] == SAMMELGEBIETE[Kreis.STAEDTE][1]
+    assert daten['kreise'][2]['hinweis'] == SAMMELGEBIETE[Kreis.REGION][1]
     assert [u['name'] for u in daten['ueberoertlich']] == list(UEBEROERTLICH)
     assert set(UEBEROERTLICH) <= {s.name for s in STAEDTE}
 
 
 # ---------- Erzeugtes HTML ----------
 
-def test_zwei_menues_mit_ganzem_kreis_kreistag_und_kommunen():
+def test_drei_menues_mit_ganzem_kreis_kreistag_und_kommunen():
     html = _seite([_termin('Kreis Recklinghausen', 'Kreistag'), _termin('Marl'), _termin('Bottrop')])
     assert '<select' not in html
-    assert html.count('class="menue-knopf"') == len(Kreis) == 2
+    assert html.count('class="menue-knopf"') == len(Kreis) == 3
     for kreis in Kreis:
         assert f'<div class="menue" data-kreis="{kreis.value}">' in html
     re = html[html.index('<div class="menue" data-kreis="Kreis Recklinghausen">'):]
@@ -72,15 +77,23 @@ def test_zwei_menues_mit_ganzem_kreis_kreistag_und_kommunen():
     assert re.count('data-ort=') == 11
 
 
-def test_menue_kreisfreie_staedte_und_verbaende():
-    html = _seite([_termin('Bottrop'), _termin('Regionalverband Ruhr (RVR)', 'Verbandsversammlung')])
-    vb = html[html.index('<div class="menue" data-kreis="Kreisfreie Städte und Verbände">'):]
-    vb = vb[:vb.index('</div>\n</div>')]
-    assert vb.index('>Alle vier<') < vb.index('data-ort="Bottrop"') < vb.index('data-ort="Gelsenkirchen"') \
-        < vb.index('data-ort="Regionalverband Ruhr (RVR)"') < vb.index('data-ort="Verkehrsverbund Rhein-Ruhr (VRR)"')
-    assert 'Regionalverband Ruhr (RVR) <span class="menue-hinweis">Ruhrparlament</span>' in vb
+def test_menues_staedte_und_region():
+    html = _seite([_termin('Bottrop'), _termin('Regionalverband Ruhr (RVR)', 'Verbandsversammlung'),
+                   _termin('Bezirksregierung Arnsberg', 'Regionalrat')])
+    st = html[html.index('<div class="menue" data-kreis="Bottrop und Gelsenkirchen">'):]
+    st = st[:st.index('</div>\n</div>')]
+    assert st.index('>Beide Städte<') < st.index('data-ort="Bottrop"') < st.index('data-ort="Gelsenkirchen"')
+    assert st.count('data-ort=') == 2
+    rg = html[html.index('<div class="menue" data-kreis="Region und Verbände">'):]
+    rg = rg[:rg.index('</div>\n</div>')]
+    assert rg.index('>Alle<') < rg.index('data-ort="Regionalverband Ruhr (RVR)"') \
+        < rg.index('data-ort="Verkehrsverbund Rhein-Ruhr (VRR)"') < rg.index('data-ort="LWL"') \
+        < rg.index('data-ort="Bezirksregierung Münster"') \
+        < rg.index('data-ort="Bezirksregierung Arnsberg"') < rg.index('data-ort="Bezirksregierung Düsseldorf"')
+    assert 'Regionalverband Ruhr (RVR) <span class="menue-hinweis">Ruhrparlament</span>' in rg
+    assert 'Bezirksregierung Arnsberg <span class="menue-hinweis">Regionalrat</span></span><span class="menue-anzahl">1</span>' in rg
     # jede Quelle steht in genau einem Menü
-    assert html.count('<input type="checkbox" data-ort=') == len(STAEDTE)
+    assert html.count('<input type="checkbox" data-ort=') == len(STAEDTE) == 19
 
 
 def test_termin_traegt_kreis_und_gremium():
