@@ -17,8 +17,8 @@ class Kreis(Enum):
 
     Die Kreisverwaltung gehört zum Kreis Recklinghausen (seit 12/2026), damit
     der Filter "Ganzer Kreis" auch den Kreistag zeigt. Unter REGION stehen die
-    überörtlichen Stellen: RVR, VRR, LWL und die drei Bezirksregierungen
-    (Münster, Arnsberg, Düsseldorf; Entscheidung des Nutzers vom 01.12.2026).
+    überörtlichen Stellen: RVR, VRR, LWL und die Bezirksregierung Münster
+    (Kreis Recklinghausen, Bottrop und Gelsenkirchen liegen im Regierungsbezirk Münster).
     """
     RECKLINGHAUSEN = "Kreis Recklinghausen"
     STAEDTE = "Bottrop und Gelsenkirchen"
@@ -49,10 +49,9 @@ STAEDTE = [
     Stadt("Verkehrsverbund Rhein-Ruhr (VRR)", 0, "https://zvis.vrr.de/bi/si0046.asp", SystemTyp.SESSIONNET, Kreis.REGION),
     # LWL: ALLRIS hinter dem Bot-Schutz Anubis (scraper/anubis.py, wie im Münsterland-Projekt)
     Stadt("LWL", 0, "https://allris.lwl.org/public/", SystemTyp.ALLRIS, Kreis.REGION),
-    # Regionalräte der Bezirksregierungen (SD.NET RIM auf eigener Domain, 12/2026 ohne WAF)
+    # Regionalrat der Bezirksregierung Münster (SD.NET RIM auf eigener Domain, 12/2026 ohne WAF).
+    # Arnsberg und Düsseldorf sind für Emscher-Lippe nicht zuständig und bewusst nicht dabei.
     Stadt("Bezirksregierung Münster", 0, "https://www.regionalrat-muenster.nrw.de/", SystemTyp.RATSINFO, Kreis.REGION),
-    Stadt("Bezirksregierung Arnsberg", 0, "https://www.regionalrat-arnsberg.nrw.de/", SystemTyp.RATSINFO, Kreis.REGION),
-    Stadt("Bezirksregierung Düsseldorf", 0, "https://www.regionalrat-duesseldorf.nrw.de/", SystemTyp.RATSINFO, Kreis.REGION),
     # Kreisverwaltung
     Stadt("Kreis Recklinghausen", 620000, "https://kvrecklinghausen.gremien.info", SystemTyp.GREMIENINFO, Kreis.RECKLINGHAUSEN),
 
@@ -81,15 +80,13 @@ UEBEROERTLICH = {
     "Verkehrsverbund Rhein-Ruhr (VRR)": ("VRR", "Zweckverband", "Verkehrsverbund Rhein-Ruhr Nahverkehr"),
     "LWL": ("LWL", "Landschaftsverband Westfalen-Lippe", "Landschaftsversammlung Landschaftsausschuss"),
     "Bezirksregierung Münster": ("Bezirksregierung Münster", "Regionalrat", "Regierungsbezirk"),
-    "Bezirksregierung Arnsberg": ("Bezirksregierung Arnsberg", "Regionalrat", "Regierungsbezirk"),
-    "Bezirksregierung Düsseldorf": ("Bezirksregierung Düsseldorf", "Regionalrat", "Regierungsbezirk"),
 }
 
 # Gebiete ohne eigenen Kreistag: Beschriftung des Eintrags für alles und
 # Erläuterung in der Suche.
 SAMMELGEBIETE = {
     Kreis.STAEDTE: ("Beide Städte", "kreisfreie Städte"),
-    Kreis.REGION: ("Alle", "RVR, VRR, LWL und Bezirksregierungen"),
+    Kreis.REGION: ("Alle vier", "RVR, VRR, LWL und Bezirksregierung Münster"),
 }
 
 

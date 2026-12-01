@@ -39,9 +39,9 @@ tail -20 launchd.log              # Letzte Aktualisierungen anzeigen
 |------------|------|--------|
 | `RECKLINGHAUSEN` | Kreis Recklinghausen | Kreis Recklinghausen (Kreistag, `kvrecklinghausen.gremien.info`), Castrop-Rauxel, Datteln, Dorsten, Gladbeck, Haltern, Herten, Marl, Oer-Erkenschwick, Recklinghausen, Waltrop |
 | `STAEDTE` | Bottrop und Gelsenkirchen | Bottrop, Gelsenkirchen |
-| `REGION` | Region und Verbände | RVR (`ruhrparlament.de`), VRR (`zvis.vrr.de`), LWL (`allris.lwl.org`), Bezirksregierungen Münster, Arnsberg und Düsseldorf (Regionalräte, `regionalrat-<ort>.nrw.de`) |
+| `REGION` | Region und Verbände | RVR (`ruhrparlament.de`), VRR (`zvis.vrr.de`), LWL (`allris.lwl.org`), Bezirksregierung Münster (Regionalrat, `regionalrat-muenster.nrw.de`) |
 
-Bis 12/2026 hießen die Gebiete `UEBERREGIONAL` und `EMSCHERLIPPE`, die Kreisverwaltung stand bei den Verbänden. LWL und die drei Bezirksregierungen sind seit 01.12.2026 dabei (Entscheidung des Nutzers), zusammen 19 Quellen.
+Bis 12/2026 hießen die Gebiete `UEBERREGIONAL` und `EMSCHERLIPPE`, die Kreisverwaltung stand bei den Verbänden. LWL und die Bezirksregierung Münster sind seit 01.12.2026 dabei, zusammen 17 Quellen. Die Bezirksregierungen Arnsberg und Düsseldorf sind bewusst nicht dabei: Sie sind für das übrige Ruhrgebiet zuständig, nicht für Emscher-Lippe (ihre Regionalräte liefen technisch mit demselben Scraper).
 
 ## Oberfläche (seit 12/2026, übernommen vom Ratsblick Münsterland)
 
@@ -49,7 +49,7 @@ Suche, Aufklappmenüs und Gestaltung stammen aus `../ms` (dort in `CLAUDE.md`, A
 
 EL-spezifisch:
 - Drei Menüs statt fünf. "Kreis Recklinghausen" hat oben "Ganzer Kreis" und "Nur Kreistag und Ausschüsse", darunter die zehn Städte. "Bottrop und Gelsenkirchen" und "Region und Verbände" sind Sammelgebiete ohne Kreistag (`config.SAMMELGEBIETE`: Beschriftung des Eintrags für alles und Erläuterung).
-- `config.UEBEROERTLICH`: Kurznamen und Suchwörter für Kreistag, RVR ("Ruhrparlament"), VRR, LWL und die Bezirksregierungen ("Regionalrat").
+- `config.UEBEROERTLICH`: Kurznamen und Suchwörter für Kreistag, RVR ("Ruhrparlament"), VRR, LWL und die Bezirksregierung Münster ("Regionalrat").
 - Drei Gebietsfarben (`--k-kreis`, `--k-staedte`, `--k-region`) in `vorlage/ratsblick.css`.
 - Titel "Ratsblick Emscher-Lippe", der RSS-Feed heißt weiter "Politikradar Emscher-Lippe". Lupe-Link unverändert `ratsinfo-lesen.reporter.ruhr`.
 - Tests: `venv/bin/pytest tests/` (die Filterlogik braucht node, sonst übersprungen).
@@ -58,7 +58,7 @@ EL-spezifisch:
 
 **LWL** (seit 12/2026) steht hinter dem Bot-Schutz Anubis. `scraper/anubis.py` und `scraper/allris.py` sind unverändert aus `../ms` übernommen (Beschreibung dort unter "Bekannte Probleme"): Freigabe-Cookie per Chromium-Fenster außerhalb des Bildschirms, etwa einmal pro Woche, Cache in `data/anubis.json` (git-ignoriert, chmod 600, je Projekt ein eigener). Dafür steht Playwright im Lock; Chromium kommt aus `~/ki/tools/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`, im Job-Manifest für alle Jobs gesetzt) und braucht eine angemeldete GUI-Sitzung. Ohne gültiges Cookie und ohne Fenster meldet der Lauf den LWL als FEHLER, die übrigen Quellen laufen weiter.
 
-**Bezirksregierungen** (seit 12/2026): Die Regionalräte Münster, Arnsberg und Düsseldorf laufen auf SD.NET RIM mit eigener Domain, am 01.12.2026 ohne WAF. Kommt dort die rescaled-WAF dazu, fehlt in EL `waf_browser.py` aus `../ms`.
+**Bezirksregierung Münster** (seit 12/2026): Der Regionalrat läuft auf SD.NET RIM mit eigener Domain, am 01.12.2026 ohne WAF. Kommt dort die rescaled-WAF dazu, fehlt in EL `waf_browser.py` aus `../ms`.
 
 **GremienInfoScraper** hat hier einen JSON-Fallback (nicht in ratsinfo_ms):
 - Primär: iCal via `api.php?id=calendar&action=webcalendar`
