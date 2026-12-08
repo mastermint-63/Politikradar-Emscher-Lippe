@@ -5,7 +5,7 @@
     <link>https://el-raete.reporter.ruhr/termine_2026_12.html</link>
     <description>Sitzungstermine aus Ratsinformationssystemen im Emscher-Lippe-Raum</description>
     <language>de-de</language>
-    <lastBuildDate>Mon, 07 Dec 2026 06:30:07 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 06:30:20 +0100</lastBuildDate>
     <atom:link href="https://el-raete.reporter.ruhr/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>nicht öffentliche Sitzung der AfD-Fraktion in der Verbandsversammlung des Zweckverbandes VRR – Verkehrsverbund Rhein-Ruhr (VRR)</title>
@@ -37,7 +37,7 @@
     </item>
     <item>
       <title>4. Sitzung des Inklusionsbeirates – Marl</title>
-      <link>https://marl.gremien.info/meeting?id=2026-Inklusion-8</link>
+      <link>https://marl.gremien.info/meeting?id=ni_2026-Inklusion-8</link>
       <description>Di, 01.12.2026, 16:00 Uhr Uhr | Sitzungsraum IV, ehem. insel-Café, Riegelhaus</description>
       <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Marl-20261201-16:00 Uhr-4. Sitzung des Inklusionsbeira</guid>
@@ -79,7 +79,7 @@
     </item>
     <item>
       <title>7. Sitzung des Umwelt- und Nachhaltigkeitsausschusses (Umwelt, Grünflächen, Klima und Mobilität) – Marl</title>
-      <link>https://marl.gremien.info/meeting?id=2026-92-42</link>
+      <link>https://marl.gremien.info/meeting?id=ni_2026-92-42</link>
       <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Sitzungsraum IV, ehem. insel-Café, Riegelhaus</description>
       <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Marl-20261202-16:00 Uhr-7. Sitzung des Umwelt- und Nac</guid>
@@ -101,9 +101,9 @@
     <item>
       <title>Sitzung des Betriebsausschusses Seniorenhäuser – Gelsenkirchen</title>
       <link>https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1000648&amp;refresh=false</link>
-      <description>Mi, 02.12.2026, 16:00 Uhr Uhr | SeniorenHaus der Stadt Gelsenkirchen Schonnebecker Str. 108</description>
-      <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
-      <guid isPermaLink="false">Gelsenkirchen-20261202-16:00 Uhr-Sitzung des Betriebsausschusse</guid>
+      <description>Mi, 02.12.2026, 16:04 Uhr Uhr | SeniorenHaus der Stadt Gelsenkirchen Schonnebecker Str. 108</description>
+      <pubDate>Wed, 02 Dec 2026 16:04:00 +0100</pubDate>
+      <guid isPermaLink="false">Gelsenkirchen-20261202-16:04 Uhr-Sitzung des Betriebsausschusse</guid>
     </item>
     <item>
       <title>Sitzung des Betriebsausschusses GELSENKANAL – Gelsenkirchen</title>
@@ -191,7 +191,7 @@
     </item>
     <item>
       <title>5. Sitzung des Unterausschusses Sicherheit, Ordnung, Sauberkeit und Bevölkerungsschutz – Marl</title>
-      <link>https://marl.gremien.info/meeting?id=2026-SOS-3</link>
+      <link>https://marl.gremien.info/meeting?id=ni_2026-SOS-3</link>
       <description>Do, 03.12.2026, 16:00 Uhr Uhr | Sitzungsraum IV, ehem. insel-Café, Riegelhaus</description>
       <pubDate>Thu, 03 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Marl-20261203-16:00 Uhr-5. Sitzung des Unterausschusse</guid>
@@ -237,6 +237,13 @@
       <description>Fr, 04.12.2026, 17:00 Uhr Uhr | Rathaus, 46236 Bottrop, Sitzungszimmer 111</description>
       <pubDate>Fri, 04 Dec 2026 17:00:00 +0100</pubDate>
       <guid isPermaLink="false">Bottrop-20261204-17:00 Uhr-Jugendparlament</guid>
+    </item>
+    <item>
+      <title>nicht öffentliche Sitzung der AfD-Fraktion in der Verbandsversammlung des Zweckverbandes VRR – Verkehrsverbund Rhein-Ruhr (VRR)</title>
+      <link>https://zvis.vrr.de/bi/si0046.asp?__cjahr=2026&amp;__cmonat=12</link>
+      <description>So, 06.12.2026, 18:00 Uhr Uhr</description>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0100</pubDate>
+      <guid isPermaLink="false">Verkehrsverbund Rhein-Ruhr (VRR)-20261206-18:00 Uhr-nicht öffentliche Sitzung der </guid>
     </item>
     <item>
       <title>gemeinsame nicht öffentliche Sitzung des Unternehmensbeirates der VRR AöR und der KViV-Gesellschafte – Verkehrsverbund Rhein-Ruhr (VRR)</title>
@@ -489,6 +496,13 @@
       <description>Fr, 11.12.2026, 16:00 Uhr Uhr | Rathaus, 46236 Bottrop, Sitzungszimmer 111</description>
       <pubDate>Fri, 11 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Bottrop-20261211-16:00 Uhr-Kulturausschuss</guid>
+    </item>
+    <item>
+      <title>nicht öffentliche Sitzung der AfD-Fraktion in der Verbandsversammlung des Zweckverbandes VRR – Verkehrsverbund Rhein-Ruhr (VRR)</title>
+      <link>https://zvis.vrr.de/bi/si0046.asp?__cjahr=2026&amp;__cmonat=12</link>
+      <description>So, 13.12.2026, 19:00 Uhr Uhr</description>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0100</pubDate>
+      <guid isPermaLink="false">Verkehrsverbund Rhein-Ruhr (VRR)-20261213-19:00 Uhr-nicht öffentliche Sitzung der </guid>
     </item>
     <item>
       <title>6. Sitzung des Ausschusses für Schule und Weiterbildung – Dorsten</title>
