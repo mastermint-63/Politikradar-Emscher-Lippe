@@ -5,15 +5,8 @@
     <link>https://el-raete.reporter.ruhr/termine_2026_12.html</link>
     <description>Sitzungstermine aus Ratsinformationssystemen im Emscher-Lippe-Raum</description>
     <language>de-de</language>
-    <lastBuildDate>Fri, 11 Dec 2026 06:30:07 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 06:30:07 +0100</lastBuildDate>
     <atom:link href="https://el-raete.reporter.ruhr/feed.xml" rel="self" type="application/rss+xml"/>
-    <item>
-      <title>nicht öffentliche Sitzung der AfD-Fraktion in der Verbandsversammlung des Zweckverbandes VRR – Verkehrsverbund Rhein-Ruhr (VRR)</title>
-      <link>https://zvis.vrr.de/bi/si0046.asp?__cjahr=2026&amp;__cmonat=12</link>
-      <description>Di, 01.12.2026, 09:00 Uhr Uhr</description>
-      <pubDate>Tue, 01 Dec 2026 00:00:00 +0100</pubDate>
-      <guid isPermaLink="false">Verkehrsverbund Rhein-Ruhr (VRR)-20261201-09:00 Uhr-nicht öffentliche Sitzung der </guid>
-    </item>
     <item>
       <title>6. Sitzung des Kreistags – Kreis Recklinghausen</title>
       <link>https://kvrecklinghausen.gremien.info/meeting?id=2026-KT-236</link>
@@ -22,18 +15,18 @@
       <guid isPermaLink="false">Kreis Recklinghausen-20261201-09:00 Uhr-6. Sitzung des Kreistags</guid>
     </item>
     <item>
-      <title>Sitzung des Jugendhilfeausschusses – Gladbeck</title>
-      <link>https://gladbeck.gremien.info/meeting?id=2026-7-143</link>
-      <description>Di, 01.12.2026, 16:00 Uhr Uhr | Ratssaal</description>
-      <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
-      <guid isPermaLink="false">Gladbeck-20261201-16:00 Uhr-Sitzung des Jugendhilfeausschu</guid>
-    </item>
-    <item>
       <title>6. Sitzung des Ausschusses für Schule, Kultur, Sport und Soziales – Oer-Erkenschwick</title>
       <link>https://oer-erkenschwick.gremien.info/meeting?id=ni_2026-SKSS-89</link>
       <description>Di, 01.12.2026, 16:00 Uhr Uhr | Stadthalle OE</description>
       <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Oer-Erkenschwick-20261201-16:00 Uhr-6. Sitzung des Ausschusses für</guid>
+    </item>
+    <item>
+      <title>Sitzung des Jugendhilfeausschusses – Gladbeck</title>
+      <link>https://gladbeck.gremien.info/meeting?id=2026-7-143</link>
+      <description>Di, 01.12.2026, 16:00 Uhr Uhr | Ratssaal</description>
+      <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
+      <guid isPermaLink="false">Gladbeck-20261201-16:00 Uhr-Sitzung des Jugendhilfeausschu</guid>
     </item>
     <item>
       <title>4. Sitzung des Inklusionsbeirates – Marl</title>
@@ -85,18 +78,18 @@
       <guid isPermaLink="false">Marl-20261202-16:00 Uhr-7. Sitzung des Umwelt- und Nac</guid>
     </item>
     <item>
-      <title>Ausschuss für Chancengerechtigkeit und Integration – Bottrop</title>
-      <link>https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZRxbb2Zz7qik-J1D3y_IduI</link>
-      <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Rathaus, 46236 Bottrop, großer Sitzungssaal</description>
-      <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
-      <guid isPermaLink="false">Bottrop-20261202-16:00 Uhr-Ausschuss für Chancengerechtig</guid>
-    </item>
-    <item>
       <title>Sitzung der Ratskommission für Gleichstellungs- u. Frauenfragen – Recklinghausen</title>
       <link>https://stadt-recklinghausen.gremien.info/meeting?id=2026-RATFRAUEN-87</link>
       <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Raum 103 (Großer Sitzungssaal des Rathauses)</description>
       <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Recklinghausen-20261202-16:00 Uhr-Sitzung der Ratskommission für</guid>
+    </item>
+    <item>
+      <title>Ausschuss für Chancengerechtigkeit und Integration – Bottrop</title>
+      <link>https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZRxbb2Zz7qik-J1D3y_IduI</link>
+      <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Rathaus, 46236 Bottrop, großer Sitzungssaal</description>
+      <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
+      <guid isPermaLink="false">Bottrop-20261202-16:00 Uhr-Ausschuss für Chancengerechtig</guid>
     </item>
     <item>
       <title>Sitzung des Betriebsausschusses Seniorenhäuser – Gelsenkirchen</title>
@@ -268,7 +261,7 @@
     </item>
     <item>
       <title>Sitzung des Ausschusses für Stadtentwicklung, Umwelt, Klima und Artenschutz – Recklinghausen</title>
-      <link>https://stadt-recklinghausen.gremien.info/meeting?id=2026-STUKA-6</link>
+      <link>https://stadt-recklinghausen.gremien.info/meeting?id=ni_2026-STUKA-6</link>
       <description>Mo, 07.12.2026, 16:00 Uhr Uhr | Raum 103 (Großer Sitzungssaal des Rathauses)</description>
       <pubDate>Mon, 07 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Recklinghausen-20261207-16:00 Uhr-Sitzung des Ausschusses für St</guid>
