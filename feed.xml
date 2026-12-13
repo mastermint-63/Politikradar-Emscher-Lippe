@@ -5,7 +5,7 @@
     <link>https://el-raete.reporter.ruhr/termine_2026_12.html</link>
     <description>Sitzungstermine aus Ratsinformationssystemen im Emscher-Lippe-Raum</description>
     <language>de-de</language>
-    <lastBuildDate>Sat, 12 Dec 2026 06:30:07 +0100</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 06:30:09 +0100</lastBuildDate>
     <atom:link href="https://el-raete.reporter.ruhr/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>6. Sitzung des Kreistags – Kreis Recklinghausen</title>
@@ -15,18 +15,18 @@
       <guid isPermaLink="false">Kreis Recklinghausen-20261201-09:00 Uhr-6. Sitzung des Kreistags</guid>
     </item>
     <item>
-      <title>6. Sitzung des Ausschusses für Schule, Kultur, Sport und Soziales – Oer-Erkenschwick</title>
-      <link>https://oer-erkenschwick.gremien.info/meeting?id=ni_2026-SKSS-89</link>
-      <description>Di, 01.12.2026, 16:00 Uhr Uhr | Stadthalle OE</description>
-      <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
-      <guid isPermaLink="false">Oer-Erkenschwick-20261201-16:00 Uhr-6. Sitzung des Ausschusses für</guid>
-    </item>
-    <item>
       <title>Sitzung des Jugendhilfeausschusses – Gladbeck</title>
       <link>https://gladbeck.gremien.info/meeting?id=2026-7-143</link>
       <description>Di, 01.12.2026, 16:00 Uhr Uhr | Ratssaal</description>
       <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Gladbeck-20261201-16:00 Uhr-Sitzung des Jugendhilfeausschu</guid>
+    </item>
+    <item>
+      <title>6. Sitzung des Ausschusses für Schule, Kultur, Sport und Soziales – Oer-Erkenschwick</title>
+      <link>https://oer-erkenschwick.gremien.info/meeting?id=ni_2026-SKSS-89</link>
+      <description>Di, 01.12.2026, 16:00 Uhr Uhr | Stadthalle OE</description>
+      <pubDate>Tue, 01 Dec 2026 16:00:00 +0100</pubDate>
+      <guid isPermaLink="false">Oer-Erkenschwick-20261201-16:00 Uhr-6. Sitzung des Ausschusses für</guid>
     </item>
     <item>
       <title>4. Sitzung des Inklusionsbeirates – Marl</title>
