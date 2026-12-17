@@ -59,10 +59,18 @@ def gueltig(freigabe: dict | None, jetzt: float | None = None) -> bool:
     return False
 
 
-def braucht_freigabe(url: str, headers: dict) -> bool:
-    """Liefert der Server statt der Seite die Anubis-Prüfung?"""
+def braucht_freigabe(url: str, headers: dict, freigabe: dict | None = None) -> bool:
+    """Liefert der Server statt der Seite die Anubis-Prüfung?
+
+    Mit freigabe wird deren Cookie mitgeschickt: So fällt auf, wenn der Server
+    ein Cookie vor dessen Ablauf verwirft (LWL 15.12.2026, neuer Schlüssel)."""
+    if freigabe:
+        headers = {**headers, 'User-Agent': freigabe['user_agent']}
+        cookies = {c['name']: c['value'] for c in freigabe.get('cookies', [])}
+    else:
+        cookies = None
     try:
-        r = requests.get(url, headers=headers, timeout=15)
+        r = requests.get(url, headers=headers, cookies=cookies, timeout=15)
     except requests.RequestException:
         return False  # Erreichbarkeit meldet der Scraper selbst
     text = r.text.lower()
@@ -107,9 +115,11 @@ def vorbereiten(urls: list[str], headers: dict, log=print) -> None:
     for url in dict.fromkeys(urls):
         host = urlparse(url).hostname or ''
         if gueltig(cache.get(host)):
-            FREIGABEN[host] = cache[host]
-            continue
-        if not braucht_freigabe(url, headers):
+            if not braucht_freigabe(url, headers, cache[host]):
+                FREIGABEN[host] = cache[host]
+                continue
+            log(f"Anubis: {host} verwirft das gespeicherte Cookie vor Ablauf")
+        elif not braucht_freigabe(url, headers):
             continue
         log(f"Anubis: {host} verlangt Browserprüfung, hole Freigabe per Chromium...")
         try:

@@ -49,10 +49,30 @@ def test_gueltiger_cache_oeffnet_keinen_browser(tmp_path, monkeypatch):
     browser = MagicMock()
     monkeypatch.setattr(anubis, '_browser_freigabe', browser)
     with patch('scraper.anubis.requests.get') as get:
+        get.return_value.text = '<html>Sitzungskalender</html>'
         anubis.vorbereiten([URL], {})
     browser.assert_not_called()
-    get.assert_not_called()
+    assert get.call_count == 1
+    assert get.call_args.kwargs['cookies'] == {anubis.AUTH_COOKIE: 'jwt'}
     assert 'allris.example.org' in anubis.FREIGABEN
+
+
+def test_verworfenes_cookie_holt_neu(tmp_path, monkeypatch):
+    """Server lehnt ein zeitlich gültiges Cookie ab (LWL 15.12.2026)."""
+    datei = tmp_path / 'anubis.json'
+    datei.write_text(json.dumps({'allris.example.org': _freigabe(5 * 86400)}))
+    monkeypatch.setattr(anubis, 'CACHE_DATEI', str(datei))
+    monkeypatch.setattr(anubis, 'FREIGABEN', {})
+    neu = _freigabe(7 * 86400)
+    neu['cookies'][0]['value'] = 'neu'
+    browser = MagicMock(return_value=neu)
+    monkeypatch.setattr(anubis, '_browser_freigabe', browser)
+    with patch('scraper.anubis.requests.get') as get:
+        get.return_value.text = "<title>Making sure you're not a bot!</title> anubis"
+        anubis.vorbereiten([URL], {})
+    browser.assert_called_once()
+    assert anubis.FREIGABEN['allris.example.org']['cookies'][0]['value'] == 'neu'
+    assert json.loads(datei.read_text())['allris.example.org']['cookies'][0]['value'] == 'neu'
 
 
 def test_abgelaufen_holt_neu_und_speichert(tmp_path, monkeypatch):
