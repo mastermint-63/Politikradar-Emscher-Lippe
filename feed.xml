@@ -5,7 +5,7 @@
     <link>https://el-raete.reporter.ruhr/termine_2026_12.html</link>
     <description>Sitzungstermine aus Ratsinformationssystemen im Emscher-Lippe-Raum</description>
     <language>de-de</language>
-    <lastBuildDate>Wed, 23 Dec 2026 06:30:14 +0100</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 06:30:22 +0100</lastBuildDate>
     <atom:link href="https://el-raete.reporter.ruhr/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>6. Sitzung des Kreistags – Kreis Recklinghausen</title>
@@ -78,18 +78,18 @@
       <guid isPermaLink="false">Marl-20261202-16:00 Uhr-7. Sitzung des Umwelt- und Nac</guid>
     </item>
     <item>
-      <title>Sitzung der Ratskommission für Gleichstellungs- u. Frauenfragen – Recklinghausen</title>
-      <link>https://stadt-recklinghausen.gremien.info/meeting?id=ni_2026-RATFRAUEN-87</link>
-      <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Raum 103 (Großer Sitzungssaal des Rathauses)</description>
-      <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
-      <guid isPermaLink="false">Recklinghausen-20261202-16:00 Uhr-Sitzung der Ratskommission für</guid>
-    </item>
-    <item>
       <title>Ausschuss für Chancengerechtigkeit und Integration – Bottrop</title>
       <link>https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZRxbb2Zz7qik-J1D3y_IduI</link>
       <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Rathaus, 46236 Bottrop, großer Sitzungssaal</description>
       <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
       <guid isPermaLink="false">Bottrop-20261202-16:00 Uhr-Ausschuss für Chancengerechtig</guid>
+    </item>
+    <item>
+      <title>Sitzung der Ratskommission für Gleichstellungs- u. Frauenfragen – Recklinghausen</title>
+      <link>https://stadt-recklinghausen.gremien.info/meeting?id=ni_2026-RATFRAUEN-87</link>
+      <description>Mi, 02.12.2026, 16:00 Uhr Uhr | Raum 103 (Großer Sitzungssaal des Rathauses)</description>
+      <pubDate>Wed, 02 Dec 2026 16:00:00 +0100</pubDate>
+      <guid isPermaLink="false">Recklinghausen-20261202-16:00 Uhr-Sitzung der Ratskommission für</guid>
     </item>
     <item>
       <title>Sitzung des Betriebsausschusses Seniorenhäuser – Gelsenkirchen</title>
@@ -146,6 +146,13 @@
       <description>Do, 03.12.2026, 10:00 Uhr Uhr | Hans-Sachs-Haus, Ratssaal</description>
       <pubDate>Thu, 03 Dec 2026 10:00:00 +0100</pubDate>
       <guid isPermaLink="false">Gelsenkirchen-20261203-10:00 Uhr-Sitzung des Betriebsausschusse</guid>
+    </item>
+    <item>
+      <title>7. Sitzung des Kulturausschusses – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1005548&amp;refresh=false</link>
+      <description>Do, 03.12.2026, 10:30 Uhr Uhr | LWL-Museum für Naturkunde mit Planetarium</description>
+      <pubDate>Thu, 03 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261203-10:30 Uhr-7. Sitzung des Kulturausschuss</guid>
     </item>
     <item>
       <title>Sitzung des Haupt-, Finanz-, Beteiligungs-, Personal-, Digitalisierungs- und Gleichberechtigungsauss – Gelsenkirchen</title>
@@ -253,6 +260,13 @@
       <guid isPermaLink="false">Bezirksregierung Münster-20261207-08:30 Uhr-Regionalrat Münster</guid>
     </item>
     <item>
+      <title>4. Sitzung des Ausschusses für Jugendhilfeeinrichtungen – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1006097&amp;refresh=false</link>
+      <description>Mo, 07.12.2026, 10:30 Uhr Uhr | Ausschusszimmer</description>
+      <pubDate>Mon, 07 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261207-10:30 Uhr-4. Sitzung des Ausschusses für</guid>
+    </item>
+    <item>
       <title>Sitzung des Haupt-, Finanz- und Digitalisierungsausschusses – Gladbeck</title>
       <link>https://gladbeck.gremien.info/meeting?id=2026-HFDA-42</link>
       <description>Mo, 07.12.2026, 11:00 Uhr Uhr | Ratssaal</description>
@@ -272,6 +286,13 @@
       <description>Mo, 07.12.2026, 17:00 Uhr Uhr | Besprechungsraum Kommunaler Servicebetrieb Dorsten</description>
       <pubDate>Mon, 07 Dec 2026 17:00:00 +0100</pubDate>
       <guid isPermaLink="false">Dorsten-20261207-17:00 Uhr-5. Sitzung des Betriebsausschu</guid>
+    </item>
+    <item>
+      <title>4. Sitzung des Schulausschusses – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1005549&amp;refresh=false</link>
+      <description>Di, 08.12.2026, 10:30 Uhr Uhr | Tagungssaal (G)</description>
+      <pubDate>Tue, 08 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261208-10:30 Uhr-4. Sitzung des Schulausschusse</guid>
     </item>
     <item>
       <title>Rat der Stadt – Bottrop</title>
@@ -365,6 +386,13 @@
       <guid isPermaLink="false">Verkehrsverbund Rhein-Ruhr (VRR)-20261209-10:00 Uhr-öffentliche Sitzung des Aussch</guid>
     </item>
     <item>
+      <title>4. Sitzung des Ausschusses für Bauen, Klima und Umwelt – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1006120&amp;refresh=false</link>
+      <description>Mi, 09.12.2026, 10:30 Uhr Uhr | Tagungssaal (G)</description>
+      <pubDate>Wed, 09 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261209-10:30 Uhr-4. Sitzung des Ausschusses für</guid>
+    </item>
+    <item>
       <title>Sitzung des Ausschusses für Schule und Bildung – Recklinghausen</title>
       <link>https://stadt-recklinghausen.gremien.info/meeting?id=ni_2026-ASB-56</link>
       <description>Mi, 09.12.2026, 16:00 Uhr Uhr | Raum 103 (Großer Sitzungssaal des Rathauses)</description>
@@ -398,6 +426,13 @@
       <description>Do, 10.12.2026, 10:00 Uhr Uhr</description>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0100</pubDate>
       <guid isPermaLink="false">Verkehrsverbund Rhein-Ruhr (VRR)-20261210-10:00 Uhr-öffentliche Sitzung des Aussch</guid>
+    </item>
+    <item>
+      <title>4. Sitzung des Personalausschusses – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1005523&amp;refresh=false</link>
+      <description>Do, 10.12.2026, 10:30 Uhr Uhr | Plenarsaal</description>
+      <pubDate>Thu, 10 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261210-10:30 Uhr-4. Sitzung des Personalausschu</guid>
     </item>
     <item>
       <title>Sitzung des Rates der Stadt – Gelsenkirchen</title>
@@ -484,6 +519,13 @@
       <guid isPermaLink="false">Regionalverband Ruhr (RVR)-20261211-10:00 Uhr-5. Sitzung der Verbandsversamm</guid>
     </item>
     <item>
+      <title>6. Sitzung des Finanz- und Wirtschaftsausschusses – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1005524&amp;refresh=false</link>
+      <description>Fr, 11.12.2026, 10:30 Uhr Uhr | Plenarsaal</description>
+      <pubDate>Fri, 11 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261211-10:30 Uhr-6. Sitzung des Finanz- und Wir</guid>
+    </item>
+    <item>
       <title>Kulturausschuss – Bottrop</title>
       <link>https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZUiuOwdW4R5DBcLHPssbdMU</link>
       <description>Fr, 11.12.2026, 16:02 Uhr Uhr | Rathaus, 46236 Bottrop, Sitzungszimmer 111</description>
@@ -496,6 +538,13 @@
       <description>So, 13.12.2026, 19:00 Uhr Uhr</description>
       <pubDate>Sun, 13 Dec 2026 00:00:00 +0100</pubDate>
       <guid isPermaLink="false">Verkehrsverbund Rhein-Ruhr (VRR)-20261213-19:00 Uhr-nicht öffentliche Sitzung der </guid>
+    </item>
+    <item>
+      <title>7. Sitzung des Landschaftsausschusses – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1005525&amp;refresh=false</link>
+      <description>Mo, 14.12.2026, 10:30 Uhr Uhr | Plenarsaal</description>
+      <pubDate>Mon, 14 Dec 2026 10:30:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261214-10:30 Uhr-7. Sitzung des Landschaftsauss</guid>
     </item>
     <item>
       <title>6. Sitzung des Ausschusses für Schule und Weiterbildung – Dorsten</title>
@@ -573,6 +622,20 @@
       <description>Mi, 16.12.2026, 17:00 Uhr Uhr | Großer Sitzungssaal</description>
       <pubDate>Wed, 16 Dec 2026 17:00:00 +0100</pubDate>
       <guid isPermaLink="false">Herten-20261216-17:00 Uhr-11. Sitzung des Rates</guid>
+    </item>
+    <item>
+      <title>5. Sitzung der Landschaftsversammlung – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1005526&amp;refresh=false</link>
+      <description>Do, 17.12.2026, 10:00 Uhr Uhr | Plenarsaal</description>
+      <pubDate>Thu, 17 Dec 2026 10:00:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261217-10:00 Uhr-5. Sitzung der Landschaftsvers</guid>
+    </item>
+    <item>
+      <title>8. Sitzung des Landschaftsausschusses – LWL</title>
+      <link>https://allris.lwl.org/public/to010?SILFDNR=1007970&amp;refresh=false</link>
+      <description>Do, 17.12.2026, 10:10 Uhr Uhr | Ausschusszimmer</description>
+      <pubDate>Thu, 17 Dec 2026 10:10:00 +0100</pubDate>
+      <guid isPermaLink="false">LWL-20261217-10:10 Uhr-8. Sitzung des Landschaftsauss</guid>
     </item>
     <item>
       <title>Ausschuss für Soziales, Gesundheit und Familie – Bottrop</title>

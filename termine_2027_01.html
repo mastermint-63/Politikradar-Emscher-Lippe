@@ -983,10 +983,10 @@ footer {
 <span class="menue-name">Region und Verbände</span><span class="menue-wahl" hidden></span><span class="menue-pfeil" aria-hidden="true"></span>
 </button>
 <div class="menue-liste" id="menue-region" role="group" aria-label="Region und Verbände" hidden>
-<label class="menue-eintrag menue-alle menue-leer"><input type="checkbox" data-kreis="Region und Verbände"><span class="menue-text">Alle vier</span><span class="menue-anzahl">0</span></label>
+<label class="menue-eintrag menue-alle"><input type="checkbox" data-kreis="Region und Verbände"><span class="menue-text">Alle vier</span><span class="menue-anzahl">1</span></label>
 <label class="menue-eintrag menue-oben menue-leer"><input type="checkbox" data-ort="Regionalverband Ruhr (RVR)"><span class="menue-text">Regionalverband Ruhr (RVR) <span class="menue-hinweis">Ruhrparlament</span></span><span class="menue-anzahl">0</span></label>
 <label class="menue-eintrag menue-oben menue-leer"><input type="checkbox" data-ort="Verkehrsverbund Rhein-Ruhr (VRR)"><span class="menue-text">Verkehrsverbund Rhein-Ruhr (VRR) <span class="menue-hinweis">Zweckverband</span></span><span class="menue-anzahl">0</span></label>
-<label class="menue-eintrag menue-oben menue-leer"><input type="checkbox" data-ort="LWL"><span class="menue-text">LWL <span class="menue-hinweis">Landschaftsverband Westfalen-Lippe</span></span><span class="menue-anzahl">0</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="LWL"><span class="menue-text">LWL <span class="menue-hinweis">Landschaftsverband Westfalen-Lippe</span></span><span class="menue-anzahl">1</span></label>
 <label class="menue-eintrag menue-oben menue-leer"><input type="checkbox" data-ort="Bezirksregierung Münster"><span class="menue-text">Bezirksregierung Münster <span class="menue-hinweis">Regionalrat</span></span><span class="menue-anzahl">0</span></label>
 </div>
 </div>
@@ -1009,7 +1009,7 @@ footer {
                             <button type="button" class="chip schalter" id="schalter-abgesagt" aria-pressed="false">Ohne Abgesagte</button>
                             <button type="button" class="filter-reset" id="filter-reset" hidden>Alle zurücksetzen</button>
                             <div class="stats" aria-live="polite">
-                                <span id="termine-count">48</span> von 48 Terminen
+                                <span id="termine-count">49</span> von 49 Terminen
                             </div>
                         </div>
                     </div>
@@ -1087,7 +1087,7 @@ footer {
             <h2 class="datum-header">
                 <span class="datum-wochentag">Dienstag</span>
                 <span class="datum-tag">12. Januar</span>
-                <span class="datum-zahl">4 Termine</span>
+                <span class="datum-zahl">5 Termine</span>
             </h2>
             <div class="termine-liste">
         
@@ -1105,14 +1105,28 @@ footer {
                     <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
                 </div>
             
+                <div class="termin" data-stadt="LWL" data-kreis="Region und Verbände" data-gremium="8. Sitzung des Kulturausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">LWL</div>
+                        <div class="termin-gremium">
+                            <a href="https://allris.lwl.org/public/si010" target="_blank">8. Sitzung des Kulturausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//allris.lwl.org/public/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Plenarsaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
                 <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung der Bezirksvertretung Gelsenkirchen-Süd">
                     <div class="termin-zeit">16:00 Uhr</div>
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Süd</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001376&amp;refresh=false" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Süd</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001376%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Wissenschaftspark</div>
                     </div>
@@ -1124,9 +1138,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-West</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001375&amp;refresh=false" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-West</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001375%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Rittersaal Schloss Horst</div>
                     </div>
@@ -1138,9 +1152,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Beirates für Senioren</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001377&amp;refresh=false" target="_blank">Sitzung des Beirates für Senioren</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001377%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Sitzungszimmer 1 - Zenica</div>
                     </div>
@@ -1164,9 +1178,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Beirates für Menschen mit Behinderungen</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001380&amp;refresh=false" target="_blank">Sitzung des Beirates für Menschen mit Behinderungen</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001380%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Kantine der Gelsenkirchener Werkstätten für angepaßte Arbeit gGmbH</div>
                     </div>
@@ -1178,9 +1192,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Mitte</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001378&amp;refresh=false" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Mitte</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001378%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Hans-Sachs-Haus, Ratssaal</div>
                     </div>
@@ -1192,9 +1206,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Ost</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001379&amp;refresh=false" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Ost</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001379%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Foyer der Gesamtschule Erle</div>
                     </div>
@@ -1260,9 +1274,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Chancengerechtigkeit und Integration</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001382&amp;refresh=false" target="_blank">Sitzung des Ausschusses für Chancengerechtigkeit und Integration</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001382%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Hans-Sachs-Haus, Ratssaal</div>
                     </div>
@@ -1274,9 +1288,9 @@ footer {
                     <div class="termin-info">
                         <div class="termin-stadt">Gelsenkirchen</div>
                         <div class="termin-gremium">
-                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Nord</a>
+                            <a href="https://ratsinformation.gelsenkirchen.de/to010?SILFDNR=1001381&amp;refresh=false" target="_blank">Sitzung der Bezirksvertretung Gelsenkirchen-Nord</a>
                             
-                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/to010%3FSILFDNR%3D1001381%26refresh%3Dfalse" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
                         <div class="termin-ort">Sitzungszimmer Cottbus</div>
                     </div>
@@ -1550,7 +1564,7 @@ footer {
                             
                             <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
                         </div>
-                        
+                        <div class="termin-ort">Sitzungszimmer Cottbus</div>
                     </div>
                     <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
                 </div>
@@ -1851,7 +1865,7 @@ footer {
         </div>
 
         <footer>
-            Stand 23.12.2026, 06:30 Uhr &middot; in diesem Monat Termine aus 8 Quellen<br>
+            Stand 24.12.2026, 06:30 Uhr &middot; in diesem Monat Termine aus 9 Quellen<br>
             <a href="feed.xml" style="color: var(--accent-color); text-decoration: none;">&#x25CF; RSS-Feed</a>
         </footer>
     </div>
