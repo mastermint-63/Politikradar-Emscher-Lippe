@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ratsblick Emscher-Lippe - März 2027</title>
+    <link rel="alternate" type="application/rss+xml" title="Politikradar Emscher-Lippe" href="feed.xml">
+    <style>
+/* Ratsblick Emscher-Lippe (übernommen vom Ratsblick Münsterland, 12/2026). Wird von app.py in jede Seite eingebettet.
+   Formensprache nach wdr.de (Abruf 01.12.2026): Radius 4 px, Dachzeile in
+   normaler Schreibung über fetter Schlagzeile, wenig Schatten. Die Farben
+   sind die bisherigen des Politikradars. Aufbau nach dem Holzwurm-Kalender
+   (klebende Leiste, Kalenderspalte, klebender Datumskopf). */
+
+:root {
+    --bg-color: #f5f5f7;
+    --card-bg: #ffffff;
+    --text-color: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --border-color: #d2d2d7;
+    --accent-color: #0066cc;
+    --hover-color: #f0f0f5;
+    --radius: 4px;
+    --leiste-hoehe: 0px;
+    --leiste-bg: rgba(255, 255, 255, 0.82);
+
+    /* Randmarken der Gebiete */
+    --k-kreis: #0066cc;
+    --k-staedte: #b35c00;
+    --k-region: #2e7d32;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #1d1d1f;
+        --card-bg: #2d2d2f;
+        --text-color: #f5f5f7;
+        --text-secondary: #a1a1a6;
+        --border-color: #424245;
+        --accent-color: #2997ff;
+        --hover-color: #3a3a3c;
+        --leiste-bg: rgba(45, 45, 47, 0.82);
+
+        --k-kreis: #2997ff;
+        --k-staedte: #f0a04b;
+        --k-region: #6fcf73;
+    }
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.5;
+    padding: 24px 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.hidden,
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- Kopf ---------- */
+
+header {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 3px solid var(--accent-color);
+}
+
+.dachzeile {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+
+h1 {
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.monat-titel {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-right: auto;
+    order: -1;
+}
+
+.nav-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--accent-color);
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-btn:hover {
+    background: var(--hover-color);
+    border-color: var(--accent-color);
+}
+
+.nav-btn.disabled {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* ---------- Aufbau: Liste und Kalenderspalte ---------- */
+
+.seitenspalte {
+    margin-bottom: 20px;
+}
+
+@media (min-width: 1180px) {
+    .container {
+        max-width: 1240px;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        column-gap: 32px;
+        align-items: start;
+    }
+
+    .hauptspalte {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .seitenspalte {
+        grid-column: 2;
+        grid-row: 1;
+        position: sticky;
+        top: 20px;
+        margin-bottom: 0;
+        padding: 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+    }
+
+    /* Der Kalender ist immer im Blick, der Rücksprung entfällt */
+    .zurueck-link {
+        display: none;
+    }
+}
+
+/* ---------- Kalenderblatt ---------- */
+
+.kal-klapp summary {
+    display: none;
+}
+
+.kalender {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.kalender th {
+    padding: 4px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.kalender td {
+    padding: 3px;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.kalender .kal-leer {
+    color: var(--text-secondary);
+    opacity: 0.5;
+}
+
+.kalender .kal-link {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: var(--radius);
+    background: var(--accent-color);
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.kalender .kal-link:hover {
+    opacity: 0.8;
+}
+
+/* Kalendertag ohne Treffer im aktuellen Filter */
+.kalender .kal-link.kal-aus {
+    background: none;
+    color: var(--text-secondary);
+    font-weight: 400;
+    opacity: 0.5;
+}
+
+/* ---------- Zeitraum und Gebiete (scrollen mit) ---------- */
+
+.filter-kopf {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.zeitraum {
+    display: inline-flex;
+    align-self: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    scrollbar-width: none;
+}
+
+.zeit-knopf {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-color);
+    background: none;
+    border: none;
+    border-right: 1px solid var(--border-color);
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.zeit-knopf:last-child {
+    border-right: none;
+}
+
+.zeit-knopf:hover {
+    background: var(--hover-color);
+}
+
+.zeit-knopf[aria-pressed="true"] {
+    background: var(--accent-color);
+    color: white;
+}
+
+/* Aufklappmenüs je Gebiet */
+.gebiete {
+    position: relative;
+    z-index: 150;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.menue-knopf {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-align: left;
+}
+
+.menue-knopf::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--kreis, var(--text-secondary));
+}
+
+.menue-knopf:hover,
+.menue-knopf[aria-expanded="true"] {
+    border-color: var(--accent-color);
+}
+
+.menue-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Wie viele Einträge im Menü gewählt sind */
+.menue-wahl {
+    flex-shrink: 0;
+    padding: 0 7px;
+    font-size: 0.6875rem;
+    line-height: 1.6;
+    color: white;
+    background: var(--accent-color);
+    border-radius: 50px;
+}
+
+.menue-pfeil {
+    flex-shrink: 0;
+    margin-left: auto;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--text-secondary);
+    border-bottom: 2px solid var(--text-secondary);
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.menue-knopf[aria-expanded="true"] .menue-pfeil {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.menue-aktiv .menue-knopf {
+    border-color: var(--accent-color);
+    box-shadow: inset 0 -2px 0 var(--accent-color);
+}
+
+/* Die Liste hängt unter der ganzen Menüzeile, nicht unter dem einzelnen Knopf */
+.menue-liste {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: min(65vh, 520px);
+    overflow-y: auto;
+    padding: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: 3px solid var(--kreis, var(--accent-color));
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.menue-kommunen {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+}
+
+.menue-eintrag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: 0.875rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.menue-eintrag:hover {
+    background: var(--hover-color);
+}
+
+.menue-eintrag input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent-color);
+}
+
+.menue-alle,
+.menue-oben {
+    font-weight: 600;
+}
+
+.menue-hinweis {
+    font-weight: 400;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.menue-anzahl {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+/* Quelle ohne Termine in diesem Monat */
+.menue-leer .menue-text,
+.menue-leer .menue-anzahl {
+    opacity: 0.55;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.chip:hover {
+    border-color: var(--accent-color);
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+.schalter {
+    font-weight: 400;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+}
+
+.chip:focus-visible,
+.menue-knopf:focus-visible,
+.zeit-knopf:focus-visible,
+.nav-btn:focus-visible,
+.filter-reset:focus-visible,
+.ics-btn:focus-visible,
+.filter-tag button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+[data-kreis="Kreis Recklinghausen"] { --kreis: var(--k-kreis); }
+[data-kreis="Bottrop und Gelsenkirchen"] { --kreis: var(--k-staedte); }
+[data-kreis="Region und Verbände"] { --kreis: var(--k-region); }
+
+/* ---------- Suchleiste (klebt oben) ---------- */
+
+.filter-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 12px;
+    background: var(--leiste-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    position: sticky;
+    top: -1px;
+    z-index: 100;
+    transition: box-shadow 0.2s;
+}
+
+.filter-container.is-sticky {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.suche {
+    position: relative;
+}
+
+.suche-eingabe {
+    width: 100%;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    color: var(--text-color);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.suche-eingabe:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -1px;
+    border-color: var(--accent-color);
+}
+
+.suche-vorschlaege {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 10;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    list-style: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    padding: 4px 0;
+}
+
+.vorschlag-gruppe {
+    padding: 8px 14px 2px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.vorschlag {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 14px;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.vorschlag[aria-selected="true"],
+.vorschlag:hover {
+    background: var(--hover-color);
+}
+
+.vorschlag[aria-selected="true"] {
+    box-shadow: inset 3px 0 0 var(--accent-color);
+}
+
+.vorschlag-text {
+    font-weight: 600;
+}
+
+.vorschlag-hinweis {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.filter-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-rechts {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.stats {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.filter-reset {
+    background: none;
+    border: none;
+    color: var(--accent-color);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+
+.filter-reset:hover {
+    text-decoration: underline;
+}
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px 2px 10px;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.filter-tag button {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 2px 6px;
+}
+
+/* ---------- Tage und Termine ---------- */
+
+.datum-gruppe {
+    margin-bottom: 24px;
+    scroll-margin-top: calc(var(--leiste-hoehe) + 8px);
+}
+
+/* Datumskopf als Bauchbinde, klebt unter der Suchleiste */
+.datum-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--accent-color);
+    color: white;
+    border-radius: var(--radius) var(--radius) 0 0;
+    position: sticky;
+    top: calc(var(--leiste-hoehe) - 1px);
+    z-index: 50;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.datum-wochentag {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.datum-zahl {
+    margin-left: auto;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+}
+
+.termine-liste {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.termin {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 14px 12px 12px;
+    border-bottom: 1px solid var(--border-color);
+    border-left: 4px solid var(--kreis, transparent);
+}
+
+.termin:last-child {
+    border-bottom: none;
+}
+
+.termin:hover {
+    background: var(--hover-color);
+}
+
+.termin-zeit {
+    width: 88px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-top: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-color);
+}
+
+.termin-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Kommune als Dachzeile */
+.termin-stadt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Gremium als Schlagzeile */
+.termin-gremium {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.termin-gremium a {
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.termin-gremium a:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
+}
+
+.termin-ort {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+.termin.abgesagt .termin-gremium a,
+.termin.abgesagt .termin-gremium {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+}
+
+.termin.abgesagt .termin-zeit {
+    color: var(--text-secondary);
+}
+
+.abgesagt-marke {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-decoration: none;
+    vertical-align: middle;
+}
+
+.ki-btn {
+    margin-left: 6px;
+    text-decoration: none;
+    font-size: 0.9em;
+    opacity: 0.6;
+    display: inline-block;
+}
+
+.ki-btn:hover {
+    opacity: 1;
+}
+
+.ics-btn {
+    flex-shrink: 0;
+    align-self: center;
+    font: inherit;
+    font-size: 0.75rem;
+    color: var(--accent-color);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    opacity: 0.75;
+}
+
+.termin:hover .ics-btn,
+.ics-btn:focus-visible {
+    opacity: 1;
+    border-color: var(--border-color);
+}
+
+.zurueck-link {
+    text-align: right;
+    padding: 6px 2px;
+    font-size: 0.8125rem;
+}
+
+.zurueck-link a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.keine-termine {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+}
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 20px;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+/* ---------- Schmal ---------- */
+
+@media (max-width: 600px) {
+    body {
+        padding: 14px 12px;
+    }
+
+    h1 {
+        font-size: 1.625rem;
+    }
+
+    .nav {
+        flex-wrap: wrap;
+    }
+
+    .monat-titel {
+        flex-basis: 100%;
+    }
+
+    .gebiete {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .menue-kommunen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-rechts {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    /* Zeit und Kalenderknopf in einer Zeile, darunter der Termin */
+    .termin {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 10px;
+    }
+
+    .termin-zeit {
+        flex: 1;
+        width: auto;
+        padding-top: 0;
+        font-size: 0.875rem;
+    }
+
+    .ics-btn {
+        padding: 0 4px;
+    }
+
+    .termin-info {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .kal-klapp summary {
+        display: block;
+        padding: 9px 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent-color);
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        cursor: pointer;
+    }
+
+    .kal-klapp[open] summary {
+        margin-bottom: 10px;
+    }
+
+    .zurueck-link {
+        display: none;
+    }
+
+    .vorschlag {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .vorschlag-hinweis {
+        text-align: left;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container" data-monat="2027-03">
+        <header>
+            <p class="dachzeile">Politikradar &middot; Sitzungstermine aus 17 Räten, Verbänden und Behörden</p>
+            <h1>Ratsblick Emscher-Lippe</h1>
+            <div class="nav">
+                <a href="termine_2027_02.html" class="nav-btn">&larr; Februar</a>
+                <span class="monat-titel">März 2027</span>
+                <a href="#" class="nav-btn disabled">April &rarr;</a>
+            </div>
+        </header>
+
+        <div class="layout">
+            <aside class="seitenspalte" aria-label="Monatskalender">
+                <details class="kal-klapp" id="kal-klapp" open>
+                    <summary>Monatskalender</summary>
+                    <table class="kalender" id="kalender">
+<tr><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th><th>Fr</th><th>Sa</th><th>So</th></tr>
+<tr><td><a href="#datum-2027-03-01" class="kal-link">1</a></td><td><a href="#datum-2027-03-02" class="kal-link">2</a></td><td><a href="#datum-2027-03-03" class="kal-link">3</a></td><td><a href="#datum-2027-03-04" class="kal-link">4</a></td><td><a href="#datum-2027-03-05" class="kal-link">5</a></td><td class="kal-leer">6</td><td class="kal-leer">7</td></tr>
+<tr><td><a href="#datum-2027-03-08" class="kal-link">8</a></td><td><a href="#datum-2027-03-09" class="kal-link">9</a></td><td><a href="#datum-2027-03-10" class="kal-link">10</a></td><td><a href="#datum-2027-03-11" class="kal-link">11</a></td><td><a href="#datum-2027-03-12" class="kal-link">12</a></td><td class="kal-leer">13</td><td class="kal-leer">14</td></tr>
+<tr><td><a href="#datum-2027-03-15" class="kal-link">15</a></td><td><a href="#datum-2027-03-16" class="kal-link">16</a></td><td><a href="#datum-2027-03-17" class="kal-link">17</a></td><td><a href="#datum-2027-03-18" class="kal-link">18</a></td><td class="kal-leer">19</td><td class="kal-leer">20</td><td class="kal-leer">21</td></tr>
+<tr><td class="kal-leer">22</td><td class="kal-leer">23</td><td class="kal-leer">24</td><td class="kal-leer">25</td><td class="kal-leer">26</td><td class="kal-leer">27</td><td class="kal-leer">28</td></tr>
+<tr><td class="kal-leer">29</td><td class="kal-leer">30</td><td class="kal-leer">31</td><td></td><td></td><td></td><td></td></tr>
+</table>
+                </details>
+            </aside>
+
+            <div class="hauptspalte">
+                <div class="filter-kopf">
+                    <div class="zeitraum" id="zeitraum" role="group" aria-label="Zeitraum" hidden>
+                        <button type="button" class="zeit-knopf" data-zeit="" aria-pressed="true">Ganzer Monat</button>
+                        <button type="button" class="zeit-knopf" data-zeit="abheute" aria-pressed="false">Ab heute</button>
+                        <button type="button" class="zeit-knopf" data-zeit="heute" aria-pressed="false">Heute</button>
+                        <button type="button" class="zeit-knopf" data-zeit="morgen" aria-pressed="false">Morgen</button>
+                        <button type="button" class="zeit-knopf" data-zeit="woche" aria-pressed="false">Diese Woche</button>
+                    </div>
+                    <div class="gebiete" id="gebiete" role="group" aria-label="Nach Gebiet und Kommune filtern">
+                        <div class="menue" data-kreis="Kreis Recklinghausen">
+<button type="button" class="menue-knopf" aria-expanded="false" aria-controls="menue-recklinghausen">
+<span class="menue-name">Kreis Recklinghausen</span><span class="menue-wahl" hidden></span><span class="menue-pfeil" aria-hidden="true"></span>
+</button>
+<div class="menue-liste" id="menue-recklinghausen" role="group" aria-label="Kreis Recklinghausen" hidden>
+<label class="menue-eintrag menue-alle"><input type="checkbox" data-kreis="Kreis Recklinghausen"><span class="menue-text">Ganzer Kreis</span><span class="menue-anzahl">41</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="Kreis Recklinghausen"><span class="menue-text">Nur Kreistag und Ausschüsse</span><span class="menue-anzahl">2</span></label>
+<div class="menue-kommunen">
+<label class="menue-eintrag"><input type="checkbox" data-ort="Castrop-Rauxel"><span class="menue-text">Castrop-Rauxel</span><span class="menue-anzahl">2</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Datteln"><span class="menue-text">Datteln</span><span class="menue-anzahl">1</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Dorsten"><span class="menue-text">Dorsten</span><span class="menue-anzahl">3</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Gladbeck"><span class="menue-text">Gladbeck</span><span class="menue-anzahl">8</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Haltern am See"><span class="menue-text">Haltern am See</span><span class="menue-anzahl">2</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Herten"><span class="menue-text">Herten</span><span class="menue-anzahl">4</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Marl"><span class="menue-text">Marl</span><span class="menue-anzahl">8</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Oer-Erkenschwick"><span class="menue-text">Oer-Erkenschwick</span><span class="menue-anzahl">1</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Recklinghausen"><span class="menue-text">Recklinghausen</span><span class="menue-anzahl">6</span></label>
+<label class="menue-eintrag"><input type="checkbox" data-ort="Waltrop"><span class="menue-text">Waltrop</span><span class="menue-anzahl">4</span></label>
+</div>
+</div>
+</div>
+<div class="menue" data-kreis="Bottrop und Gelsenkirchen">
+<button type="button" class="menue-knopf" aria-expanded="false" aria-controls="menue-staedte">
+<span class="menue-name">Bottrop und Gelsenkirchen</span><span class="menue-wahl" hidden></span><span class="menue-pfeil" aria-hidden="true"></span>
+</button>
+<div class="menue-liste" id="menue-staedte" role="group" aria-label="Bottrop und Gelsenkirchen" hidden>
+<label class="menue-eintrag menue-alle"><input type="checkbox" data-kreis="Bottrop und Gelsenkirchen"><span class="menue-text">Beide Städte</span><span class="menue-anzahl">24</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="Bottrop"><span class="menue-text">Bottrop</span><span class="menue-anzahl">7</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="Gelsenkirchen"><span class="menue-text">Gelsenkirchen</span><span class="menue-anzahl">17</span></label>
+</div>
+</div>
+<div class="menue" data-kreis="Region und Verbände">
+<button type="button" class="menue-knopf" aria-expanded="false" aria-controls="menue-region">
+<span class="menue-name">Region und Verbände</span><span class="menue-wahl" hidden></span><span class="menue-pfeil" aria-hidden="true"></span>
+</button>
+<div class="menue-liste" id="menue-region" role="group" aria-label="Region und Verbände" hidden>
+<label class="menue-eintrag menue-alle"><input type="checkbox" data-kreis="Region und Verbände"><span class="menue-text">Alle vier</span><span class="menue-anzahl">9</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="Regionalverband Ruhr (RVR)"><span class="menue-text">Regionalverband Ruhr (RVR) <span class="menue-hinweis">Ruhrparlament</span></span><span class="menue-anzahl">2</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="Verkehrsverbund Rhein-Ruhr (VRR)"><span class="menue-text">Verkehrsverbund Rhein-Ruhr (VRR) <span class="menue-hinweis">Zweckverband</span></span><span class="menue-anzahl">6</span></label>
+<label class="menue-eintrag menue-oben menue-leer"><input type="checkbox" data-ort="LWL"><span class="menue-text">LWL <span class="menue-hinweis">Landschaftsverband Westfalen-Lippe</span></span><span class="menue-anzahl">0</span></label>
+<label class="menue-eintrag menue-oben"><input type="checkbox" data-ort="Bezirksregierung Münster"><span class="menue-text">Bezirksregierung Münster <span class="menue-hinweis">Regionalrat</span></span><span class="menue-anzahl">1</span></label>
+</div>
+</div>
+
+                    </div>
+                </div>
+
+                <div class="filter-container" id="filter">
+                    <div class="suche">
+                        <label class="sr-only" for="suche-eingabe">Kommune, Kreis oder Gremium suchen</label>
+                        <input type="search" id="suche-eingabe" class="suche-eingabe"
+                               placeholder="Kommune, Kreis oder Gremium suchen"
+                               role="combobox" aria-expanded="false" aria-controls="suche-vorschlaege"
+                               aria-autocomplete="list" autocomplete="off" spellcheck="false">
+                        <ul id="suche-vorschlaege" class="suche-vorschlaege" role="listbox" hidden></ul>
+                    </div>
+                    <div class="filter-stats">
+                        <div class="active-filters" id="active-filters"></div>
+                        <div class="filter-rechts">
+                            <button type="button" class="chip schalter" id="schalter-abgesagt" aria-pressed="false">Ohne Abgesagte</button>
+                            <button type="button" class="filter-reset" id="filter-reset" hidden>Alle zurücksetzen</button>
+                            <div class="stats" aria-live="polite">
+                                <span id="termine-count">74</span> von 74 Terminen
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <main id="termine-container">
+                    
+        <section class="datum-gruppe" id="datum-2027-03-01">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Montag</span>
+                <span class="datum-tag">1. März</span>
+                <span class="datum-zahl">2 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Regionalverband Ruhr (RVR)" data-kreis="Region und Verbände" data-gremium="5. Sitzung des Verbandsausschusses">
+                    <div class="termin-zeit">10:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Regionalverband Ruhr (RVR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://rvr-online.gremien.info/meeting?id=2027-VA-82" target="_blank">5. Sitzung des Verbandsausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//rvr-online.gremien.info/meeting%3Fid%3D2027-VA-82" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Plenarsaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Verkehrsverbund Rhein-Ruhr (VRR)" data-kreis="Region und Verbände" data-gremium="gemeinsame nicht öffentliche Sitzung des Unternehmensbeirates der VRR AöR und der KViV-Gesellschafte">
+                    <div class="termin-zeit">15:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Verkehrsverbund Rhein-Ruhr (VRR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://zvis.vrr.de/bi/si0046.asp?__cjahr=2027&amp;__cmonat=3" target="_blank">gemeinsame nicht öffentliche Sitzung des Unternehmensbeirates der VRR AöR und der KViV-Gesellschafte</a>
+                            
+                            
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-02">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Dienstag</span>
+                <span class="datum-tag">2. März</span>
+                <span class="datum-zahl">8 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Verkehrsverbund Rhein-Ruhr (VRR)" data-kreis="Region und Verbände" data-gremium="nicht öffentliche Sitzung der CDU-Gruppe im Ausschuss für Tarif und Marketing der VRR AöR">
+                    <div class="termin-zeit">09:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Verkehrsverbund Rhein-Ruhr (VRR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://zvis.vrr.de/bi/si0046.asp?__cjahr=2027&amp;__cmonat=3" target="_blank">nicht öffentliche Sitzung der CDU-Gruppe im Ausschuss für Tarif und Marketing der VRR AöR</a>
+                            
+                            
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Rat der Stadt">
+                    <div class="termin-zeit">15:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZVvzkNYgFle9irWw6RmcRJw" target="_blank">Rat der Stadt</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZVvzkNYgFle9irWw6RmcRJw" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, 46236 Bottrop, großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Jugendhilfeausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-7-145" target="_blank">Sitzung des Jugendhilfeausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-7-145" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="9. Sitzung des Umwelt- und Nachhaltigkeitsausschusses (Umwelt, Grünflächen, Klima und Mobilität)">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-92-44" target="_blank">9. Sitzung des Umwelt- und Nachhaltigkeitsausschusses (Umwelt, Grünflächen, Klima und Mobilität)</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-92-44" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsraum IV, ehem. insel-Café, Riegelhaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Rechnungsprüfungsausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Rechnungsprüfungsausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Bau und Liegenschaften">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Bau und Liegenschaften</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Herten" data-kreis="Kreis Recklinghausen" data-gremium="6. Sitzung des Ausschusses für Bildung, Kultur und Sport">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Herten</div>
+                        <div class="termin-gremium">
+                            <a href="https://herten.gremien.info/meeting?id=2027-ABKS-32" target="_blank">6. Sitzung des Ausschusses für Bildung, Kultur und Sport</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//herten.gremien.info/meeting%3Fid%3D2027-ABKS-32" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Haltern am See" data-kreis="Kreis Recklinghausen" data-gremium="6. Sitzung des Haupt- und Finanzausschusses">
+                    <div class="termin-zeit">17:30 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Haltern am See</div>
+                        <div class="termin-gremium">
+                            <a href="https://haltern.gremien.info/meeting?id=2027-HA-103" target="_blank">6. Sitzung des Haupt- und Finanzausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//haltern.gremien.info/meeting%3Fid%3D2027-HA-103" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-03">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Mittwoch</span>
+                <span class="datum-tag">3. März</span>
+                <span class="datum-zahl">7 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Verkehrsverbund Rhein-Ruhr (VRR)" data-kreis="Region und Verbände" data-gremium="nicht öffentliche Sitzung der CDU-Gruppe im Ausschuss für Verkehr und Planung der VRR AöR">
+                    <div class="termin-zeit">09:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Verkehrsverbund Rhein-Ruhr (VRR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://zvis.vrr.de/bi/si0046.asp?__cjahr=2027&amp;__cmonat=3" target="_blank">nicht öffentliche Sitzung der CDU-Gruppe im Ausschuss für Verkehr und Planung der VRR AöR</a>
+                            
+                            
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="9. Sitzung des Sozial- und Gesundheitsausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-75-128" target="_blank">9. Sitzung des Sozial- und Gesundheitsausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-75-128" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsraum IV, ehem. insel-Café, Riegelhaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Kinder, Jugend und Familie">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://stadt-recklinghausen.gremien.info/meeting?id=2027-JHA-98" target="_blank">Sitzung des Ausschusses für Kinder, Jugend und Familie</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//stadt-recklinghausen.gremien.info/meeting%3Fid%3D2027-JHA-98" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Raum 103 (Großer Sitzungssaal des Rathauses)</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Stadtentwicklungs- und Planungsausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Stadtentwicklungs- und Planungsausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Soziales und Arbeit">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Soziales und Arbeit</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Dorsten" data-kreis="Kreis Recklinghausen" data-gremium="7. Sitzung des Jugendhilfeausschusses">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Dorsten</div>
+                        <div class="termin-gremium">
+                            <a href="https://dorsten.gremien.info/meeting?id=2027-JHA-94" target="_blank">7. Sitzung des Jugendhilfeausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//dorsten.gremien.info/meeting%3Fid%3D2027-JHA-94" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Herten" data-kreis="Kreis Recklinghausen" data-gremium="6. Sitzung des Betriebsausschusses">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Herten</div>
+                        <div class="termin-gremium">
+                            <a href="https://herten.gremien.info/meeting?id=2027-WerksA-122" target="_blank">6. Sitzung des Betriebsausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//herten.gremien.info/meeting%3Fid%3D2027-WerksA-122" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-04">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Donnerstag</span>
+                <span class="datum-tag">4. März</span>
+                <span class="datum-zahl">9 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Verkehrsverbund Rhein-Ruhr (VRR)" data-kreis="Region und Verbände" data-gremium="nicht öffentliche Sitzung der CDU-Gruppe im Ausschuss für Investitionen und Finanzen der VRR AöR">
+                    <div class="termin-zeit">09:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Verkehrsverbund Rhein-Ruhr (VRR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://zvis.vrr.de/bi/si0046.asp?__cjahr=2027&amp;__cmonat=3" target="_blank">nicht öffentliche Sitzung der CDU-Gruppe im Ausschuss für Investitionen und Finanzen der VRR AöR</a>
+                            
+                            
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Schulausschuss">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZRLGCNmCpO5UcTwhql6nvec" target="_blank">Schulausschuss</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZRLGCNmCpO5UcTwhql6nvec" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, 46236 Bottrop, großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Gesundheit">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Gesundheit</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Verkehr und Mobilitätsentwicklung">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Verkehr und Mobilitätsentwicklung</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Datteln" data-kreis="Kreis Recklinghausen" data-gremium="7. Sitzung des Ausschusses für Kinder, Jugend und Familie">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Datteln</div>
+                        <div class="termin-gremium">
+                            <a href="https://datteln.gremien.info/meeting?id=2027-KJFA-34" target="_blank">7. Sitzung des Ausschusses für Kinder, Jugend und Familie</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//datteln.gremien.info/meeting%3Fid%3D2027-KJFA-34" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungssaal Rathaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Herten" data-kreis="Kreis Recklinghausen" data-gremium="5. Sitzung des Haupt- und Finanzausschusses">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Herten</div>
+                        <div class="termin-gremium">
+                            <a href="https://herten.gremien.info/meeting?id=2027-HuFA-115" target="_blank">5. Sitzung des Haupt- und Finanzausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//herten.gremien.info/meeting%3Fid%3D2027-HuFA-115" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="9. Sitzung des Ausschusses für Chancengerechtigkeit und Integration">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-ACI-8" target="_blank">9. Sitzung des Ausschusses für Chancengerechtigkeit und Integration</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-ACI-8" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsraum IV, ehem. insel-Café, Riegelhaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Waltrop" data-kreis="Kreis Recklinghausen" data-gremium="5. Sitzung des Ausschusses für Stadtentwicklung und Wirtschaft">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Waltrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://waltrop.gremien.info/meeting?id=2027-29-98" target="_blank">5. Sitzung des Ausschusses für Stadtentwicklung und Wirtschaft</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//waltrop.gremien.info/meeting%3Fid%3D2027-29-98" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal, Rathaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Haltern am See" data-kreis="Kreis Recklinghausen" data-gremium="7. Sitzung des Rates der Stadt Haltern am See">
+                    <div class="termin-zeit">17:30 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Haltern am See</div>
+                        <div class="termin-gremium">
+                            <a href="https://haltern.gremien.info/meeting?id=2027-RAT-118" target="_blank">7. Sitzung des Rates der Stadt Haltern am See</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//haltern.gremien.info/meeting%3Fid%3D2027-RAT-118" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-05">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Freitag</span>
+                <span class="datum-tag">5. März</span>
+                <span class="datum-zahl">2 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Verkehrsverbund Rhein-Ruhr (VRR)" data-kreis="Region und Verbände" data-gremium="nicht öffentliche Sitzung des Präsidiums des Verwaltungsrates der VRR AöR">
+                    <div class="termin-zeit">09:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Verkehrsverbund Rhein-Ruhr (VRR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://zvis.vrr.de/bi/si0046.asp?__cjahr=2027&amp;__cmonat=3" target="_blank">nicht öffentliche Sitzung des Präsidiums des Verwaltungsrates der VRR AöR</a>
+                            
+                            
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Jugendparlament">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZQyzydrzeu7K_URrZCYZojM" target="_blank">Jugendparlament</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZQyzydrzeu7K_URrZCYZojM" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, 46236 Bottrop, Sitzungszimmer 111</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-08">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Montag</span>
+                <span class="datum-tag">8. März</span>
+                <span class="datum-zahl">3 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Sicherheit, Ordnung und Feuerwehr">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-SichOFwA-38" target="_blank">Sitzung des Ausschusses für Sicherheit, Ordnung und Feuerwehr</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-SichOFwA-38" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Betriebsausschusses">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-18-128" target="_blank">Sitzung des Betriebsausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-18-128" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Rates">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://stadt-recklinghausen.gremien.info/meeting?id=2027-RAT-138" target="_blank">Sitzung des Rates</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//stadt-recklinghausen.gremien.info/meeting%3Fid%3D2027-RAT-138" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Raum 103 (Großer Sitzungssaal des Rathauses)</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-09">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Dienstag</span>
+                <span class="datum-tag">9. März</span>
+                <span class="datum-zahl">8 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Kreis Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="5. Sitzung des Kreisausschusses">
+                    <div class="termin-zeit">09:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Kreis Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://kvrecklinghausen.gremien.info/meeting?id=2027-KA-240" target="_blank">5. Sitzung des Kreisausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//kvrecklinghausen.gremien.info/meeting%3Fid%3D2027-KA-240" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Extern</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Kulturausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-6-144" target="_blank">Sitzung des Kulturausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-6-144" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="10. Sitzung des Kinder- und Jugendhilfeausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-74-136" target="_blank">10. Sitzung des Kinder- und Jugendhilfeausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-74-136" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsraum IV, ehem. insel-Café, Riegelhaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Jugendhilfeausschuss">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZdsHR6Q93g2vjsUWpCWmhKw" target="_blank">Jugendhilfeausschuss</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZdsHR6Q93g2vjsUWpCWmhKw" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, 46236 Bottrop, großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Ordnung, Prävention und Verbraucherschutz">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Ordnung, Prävention und Verbraucherschutz</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Umwelt, Nachhaltigkeit und Klimaschutz">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Umwelt, Nachhaltigkeit und Klimaschutz</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Waltrop" data-kreis="Kreis Recklinghausen" data-gremium="6. Sitzung des Ausschusses für Jugendhilfe und Soziales">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Waltrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://waltrop.gremien.info/meeting?id=2027-27-75" target="_blank">6. Sitzung des Ausschusses für Jugendhilfe und Soziales</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//waltrop.gremien.info/meeting%3Fid%3D2027-27-75" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal, Rathaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Castrop-Rauxel" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschuss für Bürgeranliegen, Ehrenamt und Sport">
+                    <div class="termin-zeit">17:30 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Castrop-Rauxel</div>
+                        <div class="termin-gremium">
+                            <a href="https://castroprauxel.gremien.info/meeting?id=2027-ABES-14" target="_blank">Sitzung des Ausschuss für Bürgeranliegen, Ehrenamt und Sport</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//castroprauxel.gremien.info/meeting%3Fid%3D2027-ABES-14" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">außerhalb des Rathauses, Info siehe Bekanntmachung</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-10">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Mittwoch</span>
+                <span class="datum-tag">10. März</span>
+                <span class="datum-zahl">4 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Oer-Erkenschwick" data-kreis="Kreis Recklinghausen" data-gremium="6. Sitzung des Jugendhilfeausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Oer-Erkenschwick</div>
+                        <div class="termin-gremium">
+                            <a href="https://oer-erkenschwick.gremien.info/meeting?id=2027-JHA-92" target="_blank">6. Sitzung des Jugendhilfeausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//oer-erkenschwick.gremien.info/meeting%3Fid%3D2027-JHA-92" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Besprechungszimmer I</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="8. Sitzung des Betriebsausschusses ZBH">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-94-44" target="_blank">8. Sitzung des Betriebsausschusses ZBH</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-94-44" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Aufenthaltsraum des Zentralen Betriebshofes</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Kultur und urbane Szene">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Kultur und urbane Szene</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Herten" data-kreis="Kreis Recklinghausen" data-gremium="12. Sitzung des Rates">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Herten</div>
+                        <div class="termin-gremium">
+                            <a href="https://herten.gremien.info/meeting?id=2027-Rat-180" target="_blank">12. Sitzung des Rates</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//herten.gremien.info/meeting%3Fid%3D2027-Rat-180" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-11">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Donnerstag</span>
+                <span class="datum-tag">11. März</span>
+                <span class="datum-zahl">6 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Stadtplanung, Verkehr und Bauen">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-AStadtBAu-8" target="_blank">Sitzung des Ausschusses für Stadtplanung, Verkehr und Bauen</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-AStadtBAu-8" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="9. Sitzung des Stadtplanungsausschusses (Wirtschaft, Arbeit, Bauen, Digitalisierung und Verkehrsinfr">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-91-44" target="_blank">9. Sitzung des Stadtplanungsausschusses (Wirtschaft, Arbeit, Bauen, Digitalisierung und Verkehrsinfr</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-91-44" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsraum IV, ehem. insel-Café, Riegelhaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Gastronomie, Tourismus und urbane Entwicklung">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Gastronomie, Tourismus und urbane Entwicklung</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Bildung">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Bildung</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Castrop-Rauxel" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Jugendhilfeausschusses">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Castrop-Rauxel</div>
+                        <div class="termin-gremium">
+                            <a href="https://castroprauxel.gremien.info/meeting?id=2027-JHA-114" target="_blank">Sitzung des Jugendhilfeausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//castroprauxel.gremien.info/meeting%3Fid%3D2027-JHA-114" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsort wird noch bekanntgegeben</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Waltrop" data-kreis="Kreis Recklinghausen" data-gremium="11. Sitzung des Haupt- und Finanzausschusses">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Waltrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://waltrop.gremien.info/meeting?id=2027-2-151" target="_blank">11. Sitzung des Haupt- und Finanzausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//waltrop.gremien.info/meeting%3Fid%3D2027-2-151" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal, Rathaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-12">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Freitag</span>
+                <span class="datum-tag">12. März</span>
+                <span class="datum-zahl">2 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Regionalverband Ruhr (RVR)" data-kreis="Region und Verbände" data-gremium="6. Sitzung der Verbandsversammlung">
+                    <div class="termin-zeit">10:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Regionalverband Ruhr (RVR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://rvr-online.gremien.info/meeting?id=2027-VV-75" target="_blank">6. Sitzung der Verbandsversammlung</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//rvr-online.gremien.info/meeting%3Fid%3D2027-VV-75" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Plenarsaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Wirtschaftsförderungs- und Grundstücksausschuss">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZbIyN_QvUD-4Wm4bo-yhdyY" target="_blank">Wirtschaftsförderungs- und Grundstücksausschuss</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZbIyN_QvUD-4Wm4bo-yhdyY" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, 46236 Bottrop, Sitzungszimmer 111</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-15">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Montag</span>
+                <span class="datum-tag">15. März</span>
+                <span class="datum-zahl">4 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Bezirksregierung Münster" data-kreis="Region und Verbände" data-gremium="Regionalrat Münster">
+                    <div class="termin-zeit">08:30 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bezirksregierung Münster</div>
+                        <div class="termin-gremium">
+                            <a href="https://www.regionalrat-muenster.nrw.de/tops/?__=UGhVM0hpd2NXNFdFcExjZSOOauFtaiWI0IqIMm5ZXMQ" target="_blank">Regionalrat Münster</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//www.regionalrat-muenster.nrw.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZSOOauFtaiWI0IqIMm5ZXMQ" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Marga-Spiegel-Haus, 48147 Münster, T-135</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Seniorenbeirat">
+                    <div class="termin-zeit">10:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZTYIrpQJ2FXqs02Vzze4X-A" target="_blank">Seniorenbeirat</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZTYIrpQJ2FXqs02Vzze4X-A" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, 46236 Bottrop, Sitzungszimmer 111</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Senioren, Soziales und Gesundheit">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-SozA-37" target="_blank">Sitzung des Ausschusses für Senioren, Soziales und Gesundheit</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-SozA-37" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Stadtentwicklung, Umwelt, Klima und Artenschutz">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://stadt-recklinghausen.gremien.info/meeting?id=2027-STUKA-9" target="_blank">Sitzung des Ausschusses für Stadtentwicklung, Umwelt, Klima und Artenschutz</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//stadt-recklinghausen.gremien.info/meeting%3Fid%3D2027-STUKA-9" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Raum 103 (Großer Sitzungssaal des Rathauses)</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-16">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Dienstag</span>
+                <span class="datum-tag">16. März</span>
+                <span class="datum-zahl">9 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Kreis Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="7. Sitzung des Kreistags">
+                    <div class="termin-zeit">09:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Kreis Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://kvrecklinghausen.gremien.info/meeting?id=2027-KT-237" target="_blank">7. Sitzung des Kreistags</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//kvrecklinghausen.gremien.info/meeting%3Fid%3D2027-KT-237" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Extern</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Verkehrsverbund Rhein-Ruhr (VRR)" data-kreis="Region und Verbände" data-gremium="nicht öffentliche Sitzung der Inhouse-Kommission Regiobahn">
+                    <div class="termin-zeit">13:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Verkehrsverbund Rhein-Ruhr (VRR)</div>
+                        <div class="termin-gremium">
+                            <a href="https://zvis.vrr.de/bi/si0046.asp?__cjahr=2027&amp;__cmonat=3" target="_blank">nicht öffentliche Sitzung der Inhouse-Kommission Regiobahn</a>
+                            
+                            
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Bottrop" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Bezirksvertretung Bottrop-Kirchhellen">
+                    <div class="termin-zeit">15:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Bottrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinfo-bottrop.de/tops/?__=UGhVM0hpd2NXNFdFcExjZUftP-6eXKMM9EwIXk9DOx0" target="_blank">Bezirksvertretung Bottrop-Kirchhellen</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinfo-bottrop.de/tops/%3F__%3DUGhVM0hpd2NXNFdFcExjZUftP-6eXKMM9EwIXk9DOx0" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Bezirksvertretung Bottrop-Kirchhellen, 46244 Bottrop, Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Umwelt, Klimaschutz und Energie">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-UKEA-8" target="_blank">Sitzung des Ausschusses für Umwelt, Klimaschutz und Energie</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-UKEA-8" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="10. Sitzung des Haupt- und Finanzausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-2-161" target="_blank">10. Sitzung des Haupt- und Finanzausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-2-161" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Sitzungsraum IV, ehem. insel-Café, Riegelhaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Verkehr, Mobilität und Tiefbau">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://stadt-recklinghausen.gremien.info/meeting?id=2027-VMT-6" target="_blank">Sitzung des Ausschusses für Verkehr, Mobilität und Tiefbau</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//stadt-recklinghausen.gremien.info/meeting%3Fid%3D2027-VMT-6" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Raum 103 (Großer Sitzungssaal des Rathauses)</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Kinder, Jugend und Familien">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Kinder, Jugend und Familien</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Wirtschaft und Innovation">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Wirtschaft und Innovation</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Dorsten" data-kreis="Kreis Recklinghausen" data-gremium="5. Sitzung Ausschuss für Chancengerechtigkeit und Integration">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Dorsten</div>
+                        <div class="termin-gremium">
+                            <a href="https://dorsten.gremien.info/meeting?id=2027-ACI-5" target="_blank">5. Sitzung Ausschuss für Chancengerechtigkeit und Integration</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//dorsten.gremien.info/meeting%3Fid%3D2027-ACI-5" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-17">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Mittwoch</span>
+                <span class="datum-tag">17. März</span>
+                <span class="datum-zahl">4 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Betriebsausschusses KSR">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://stadt-recklinghausen.gremien.info/meeting?id=2027-BAKSR-27" target="_blank">Sitzung des Betriebsausschusses KSR</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//stadt-recklinghausen.gremien.info/meeting%3Fid%3D2027-BAKSR-27" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Zentraler Betriebshof, EG, Raum Remise 33</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Ausschusses für Sportentwicklung">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Ausschusses für Sportentwicklung</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Betriebsausschusses GELSENDIENSTE">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Betriebsausschusses GELSENDIENSTE</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Dorsten" data-kreis="Kreis Recklinghausen" data-gremium="7. Sitzung des Ausschusses für Schule und Weiterbildung">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Dorsten</div>
+                        <div class="termin-gremium">
+                            <a href="https://dorsten.gremien.info/meeting?id=2027-ASW-37" target="_blank">7. Sitzung des Ausschusses für Schule und Weiterbildung</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//dorsten.gremien.info/meeting%3Fid%3D2027-ASW-37" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Rathaus, Großer Sitzungssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+        <section class="datum-gruppe" id="datum-2027-03-18">
+            <h2 class="datum-header">
+                <span class="datum-wochentag">Donnerstag</span>
+                <span class="datum-tag">18. März</span>
+                <span class="datum-zahl">6 Termine</span>
+            </h2>
+            <div class="termine-liste">
+        
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Betriebsausschusses Gelsenkirchener       Kommunale Datenzentrale Emscher-Lippe">
+                    <div class="termin-zeit">15:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Betriebsausschusses Gelsenkirchener       Kommunale Datenzentrale Emscher-Lippe</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gladbeck" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Wirtschaftsförderungs- und Grundstücksausschusses">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gladbeck</div>
+                        <div class="termin-gremium">
+                            <a href="https://gladbeck.gremien.info/meeting?id=2027-WirtGru-8" target="_blank">Sitzung des Wirtschaftsförderungs- und Grundstücksausschusses</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//gladbeck.gremien.info/meeting%3Fid%3D2027-WirtGru-8" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Ratssaal</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Marl" data-kreis="Kreis Recklinghausen" data-gremium="12. Sitzung des Rates">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Marl</div>
+                        <div class="termin-gremium">
+                            <a href="https://marl.gremien.info/meeting?id=2027-1-190" target="_blank">12. Sitzung des Rates</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//marl.gremien.info/meeting%3Fid%3D2027-1-190" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Mensa der Willy-Brandt-Gesamtschule</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Recklinghausen" data-kreis="Kreis Recklinghausen" data-gremium="Sitzung des Ausschusses für Wirtschaftsförderung, Liegenschaften, Beteiligungen und Gebäudewirtschaf">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Recklinghausen</div>
+                        <div class="termin-gremium">
+                            <a href="https://stadt-recklinghausen.gremien.info/meeting?id=2027-WLBG-31" target="_blank">Sitzung des Ausschusses für Wirtschaftsförderung, Liegenschaften, Beteiligungen und Gebäudewirtschaf</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//stadt-recklinghausen.gremien.info/meeting%3Fid%3D2027-WLBG-31" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Raum 103 (Großer Sitzungssaal des Rathauses)</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Gelsenkirchen" data-kreis="Bottrop und Gelsenkirchen" data-gremium="Sitzung des Haupt-, Finanz-, Beteiligungs-, Personal-, Digitalisierungs- und Gleichberechtigungsauss">
+                    <div class="termin-zeit">16:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Gelsenkirchen</div>
+                        <div class="termin-gremium">
+                            <a href="https://ratsinformation.gelsenkirchen.de/si010" target="_blank">Sitzung des Haupt-, Finanz-, Beteiligungs-, Personal-, Digitalisierungs- und Gleichberechtigungsauss</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//ratsinformation.gelsenkirchen.de/si010" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+                <div class="termin" data-stadt="Waltrop" data-kreis="Kreis Recklinghausen" data-gremium="9. Sitzung des Rates">
+                    <div class="termin-zeit">17:00 Uhr</div>
+                    <div class="termin-info">
+                        <div class="termin-stadt">Waltrop</div>
+                        <div class="termin-gremium">
+                            <a href="https://waltrop.gremien.info/meeting?id=2027-1-158" target="_blank">9. Sitzung des Rates</a>
+                            
+                            <a href="https://ratsinfo-lesen.reporter.ruhr/?url=https%3A//waltrop.gremien.info/meeting%3Fid%3D2027-1-158" class="ki-btn" title="Dokumente mit KI analysieren" target="_blank">🔍</a>
+                        </div>
+                        <div class="termin-ort">Großer Sitzungssaal, Rathaus</div>
+                    </div>
+                    <button type="button" class="ics-btn" title="Als Kalenderdatei (.ics) speichern">+ Kalender</button>
+                </div>
+            
+            </div>
+            <div class="zurueck-link"><a href="#kalender">↑ Kalender</a></div>
+        </section>
+        
+                    <div class="keine-termine" id="keine-treffer" hidden>Keine Termine für diese Auswahl.</div>
+                </main>
+            </div>
+        </div>
+
+        <footer>
+            Stand 01.01.2027, 06:30 Uhr &middot; in diesem Monat Termine aus 16 Quellen<br>
+            <a href="feed.xml" style="color: var(--accent-color); text-decoration: none;">&#x25CF; RSS-Feed</a>
+        </footer>
+    </div>
+
+    <script type="application/json" id="rb-daten">{"kreise": [{"name": "Kreis Recklinghausen", "hinweis": "ganzer Kreis: 10 Kommunen und Kreistag", "staedte": ["Castrop-Rauxel", "Datteln", "Dorsten", "Gladbeck", "Haltern am See", "Herten", "Kreis Recklinghausen", "Marl", "Oer-Erkenschwick", "Recklinghausen", "Waltrop"]}, {"name": "Bottrop und Gelsenkirchen", "hinweis": "kreisfreie Städte", "staedte": ["Bottrop", "Gelsenkirchen"]}, {"name": "Region und Verbände", "hinweis": "RVR, VRR, LWL und Bezirksregierung Münster", "staedte": ["Bezirksregierung Münster", "LWL", "Regionalverband Ruhr (RVR)", "Verkehrsverbund Rhein-Ruhr (VRR)"]}], "ueberoertlich": [{"name": "Kreis Recklinghausen", "kurz": "Kreistag Recklinghausen", "hinweis": "nur Kreistag und Ausschüsse", "alias": "Kreisverwaltung Kreisausschuss Vest"}, {"name": "Regionalverband Ruhr (RVR)", "kurz": "RVR", "hinweis": "Ruhrparlament", "alias": "Regionalverband Ruhr Verbandsversammlung"}, {"name": "Verkehrsverbund Rhein-Ruhr (VRR)", "kurz": "VRR", "hinweis": "Zweckverband", "alias": "Verkehrsverbund Rhein-Ruhr Nahverkehr"}, {"name": "LWL", "kurz": "LWL", "hinweis": "Landschaftsverband Westfalen-Lippe", "alias": "Landschaftsversammlung Landschaftsausschuss"}, {"name": "Bezirksregierung Münster", "kurz": "Bezirksregierung Münster", "hinweis": "Regionalrat", "alias": "Regierungsbezirk"}]}</script>
+    <script>
+// Ratsblick: Suche und Filter der Monatsseite.
+// Wird von app.py in jede Seite eingebettet (kein f-string, einfache Klammern).
+// Sicherheit: Termintexte stammen aus fremden Quellen und landen hier nur per
+// textContent im Dokument, nie per innerHTML (Audit 10.10.2026, Befund #12).
+
+// ---------- Reine Logik (ohne DOM, per node testbar) ----------
+
+// Kleinschreibung ohne Akzente: "Münster" -> "munster"
+function rbNorm(s) {
+    return (s || '').toLowerCase().replace(/ß/g, 'ss')
+        .normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+// Suchtext mit beiden Schreibweisen: "munster muenster"
+function rbSuchtext(s) {
+    const klein = (s || '').toLowerCase();
+    const umschrift = klein.replace(/ä/g, 'ae').replace(/ö/g, 'oe')
+        .replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+    return rbNorm(klein) + ' ' + rbNorm(umschrift);
+}
+
+function rbWoerter(text) {
+    return rbNorm(text).split(/\s+/).filter(Boolean);
+}
+
+// Zeitraum als {von, bis} (ISO-Tage, einschließlich) oder null für den ganzen Monat
+function rbBereich(zeit, heute) {
+    if (!zeit || !heute) return null;
+    const plus = n => {
+        const [j, m, t] = heute.split('-').map(Number);
+        const d = new Date(Date.UTC(j, m - 1, t + n));
+        return d.toISOString().slice(0, 10);
+    };
+    if (zeit === 'heute') return { von: heute, bis: heute };
+    if (zeit === 'morgen') return { von: plus(1), bis: plus(1) };
+    if (zeit === 'abheute') return { von: heute, bis: '9999-12-31' };
+    if (zeit === 'woche') {
+        const [j, m, t] = heute.split('-').map(Number);
+        const wochentag = (new Date(Date.UTC(j, m - 1, t)).getUTCDay() + 6) % 7;   // Montag = 0
+        return { von: plus(-wochentag), bis: plus(6 - wochentag) };
+    }
+    return null;
+}
+
+// Passt ein Termin {stadt, kreis, gremium, such, abgesagt, tag} zum Zustand?
+// Kreise und Kommunen untereinander ODER, alles andere zusätzlich UND.
+function rbPasst(t, z, heute) {
+    if ((z.kreise.size || z.orte.size) && !z.kreise.has(t.kreis) && !z.orte.has(t.stadt)) return false;
+    if (z.gremien.size && !z.gremien.has(t.gremium)) return false;
+    for (const phrase of z.texte) {
+        for (const w of rbWoerter(phrase)) {
+            if (!t.such.includes(w)) return false;
+        }
+    }
+    if (z.ohneAbgesagte && t.abgesagt) return false;
+    const bereich = rbBereich(z.zeit, heute);
+    if (bereich && (t.tag < bereich.von || t.tag > bereich.bis)) return false;
+    return true;
+}
+
+// Vorschläge zur Eingabe. kreise: [{name, staedte}], gremien: Map name -> Anzahl.
+// ueber: [{name, kurz, hinweis, alias}] sind die überörtlichen Quellen.
+function rbVorschlaege(eingabe, kreise, gremien, z, ueber) {
+    const zusatz = {};
+    (ueber || []).forEach(u => { zusatz[u.name] = u; });
+    const n = rbNorm(eingabe).trim();
+    if (!n) return [];
+    const trifft = name => rbSuchtext(name).includes(n);
+    // Quelle trifft auch über Kurznamen und Suchwörter ("Kreistag", "Landschaftsverband")
+    const trifftOrt = s => trifft(s) || (zusatz[s] && trifft([zusatz[s].kurz, zusatz[s].hinweis, zusatz[s].alias].join(' ')));
+    const vorne = name => rbSuchtext(name).split(' ').some(teil => teil.startsWith(n)) ? 0 : 1;
+    const liste = [];
+
+    kreise.forEach(k => {
+        // Gebiet mit nur einer gleichnamigen Quelle (Stadt Münster) nur als Kommune zeigen
+        if (k.staedte.length === 1 && k.staedte[0] === k.name) return;
+        if (z.kreise.has(k.name) || !trifft(k.name)) return;
+        liste.push({ typ: 'kreis', wert: k.name, text: k.name, hinweis: k.hinweis || '', gruppe: 'Gebiete' });
+    });
+
+    const orte = [];
+    kreise.forEach(k => k.staedte.forEach(s => {
+        if (z.orte.has(s) || !trifftOrt(s)) return;
+        const u = zusatz[s];
+        const hinweis = u ? u.hinweis : (k.name === s ? '' : k.name);
+        orte.push({ typ: 'ort', wert: s, text: u ? u.kurz : s, hinweis, ueber: u ? 0 : 1,
+            gruppe: u ? 'Überörtlich' : 'Kommunen' });
+    }));
+    // Überörtliche zuerst, dann Treffer am Wortanfang
+    orte.sort((a, b) => a.ueber - b.ueber || vorne(a.text) - vorne(b.text) || a.text.localeCompare(b.text, 'de'));
+    liste.push(...orte.slice(0, 8));
+
+    const gr = [];
+    gremien.forEach((anzahl, name) => {
+        if (z.gremien.has(name) || !trifft(name)) return;
+        gr.push({ typ: 'gremium', wert: name, text: name, hinweis: anzahl + (anzahl === 1 ? ' Termin' : ' Termine'), anzahl, gruppe: 'Gremien in diesem Monat' });
+    });
+    gr.sort((a, b) => b.anzahl - a.anzahl || a.text.localeCompare(b.text, 'de'));
+
+    const volltext = { typ: 'text', wert: eingabe.trim(), text: '„' + eingabe.trim() + '“', hinweis: 'in Kommune, Gremium und Ort', gruppe: 'Volltext' };
+    // Trifft die Eingabe ein Gebiet oder eine Kommune, steht das oben. Sonst der Volltext.
+    if (liste.length) return liste.concat(gr.slice(0, 5), [volltext]);
+    return [volltext].concat(gr.slice(0, 6));
+}
+
+// Zustand <-> Query-String (?kreis=..&ort=..&gremium=..&q=..&abg=0&zeit=woche)
+function rbZuQuery(z) {
+    const p = new URLSearchParams();
+    z.kreise.forEach(k => p.append('kreis', k));
+    z.orte.forEach(o => p.append('ort', o));
+    z.gremien.forEach(g => p.append('gremium', g));
+    z.texte.forEach(t => p.append('q', t));
+    if (z.ohneAbgesagte) p.set('abg', '0');
+    if (z.zeit) p.set('zeit', z.zeit);
+    return p.toString();
+}
+
+function rbAusQuery(query) {
+    const p = new URLSearchParams(query || '');
+    return {
+        kreise: new Set(p.getAll('kreis')),
+        orte: new Set(p.getAll('ort')),
+        gremien: new Set(p.getAll('gremium')),
+        texte: p.getAll('q').map(t => t.trim()).filter(Boolean),
+        ohneAbgesagte: p.get('abg') === '0',
+        zeit: ['abheute', 'heute', 'morgen', 'woche'].includes(p.get('zeit')) ? p.get('zeit') : '',
+    };
+}
+
+// Kalenderdatei für einen Termin. Ortszeit ohne Zeitzone ("floating"),
+// zwei Stunden Dauer, ohne Uhrzeit ganztägig.
+function rbIcs(t) {
+    const text = s => (s || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+    const tag = t.tag.replace(/-/g, '');
+    const zeit = /^(\d{1,2}):(\d{2})/.exec(t.uhrzeit || '');
+    const zeilen = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ratsblick Emscher-Lippe//DE', 'BEGIN:VEVENT'];
+    zeilen.push('UID:' + tag + '-' + rbNorm(t.stadt + '-' + t.gremium).replace(/[^a-z0-9]+/g, '-') + '@ratsblick');
+    zeilen.push('DTSTAMP:' + tag + 'T000000Z');
+    if (zeit) {
+        const zwei = n => String(n).padStart(2, '0');
+        const h = Number(zeit[1]);
+        zeilen.push('DTSTART:' + tag + 'T' + zwei(h) + zeit[2] + '00');
+        zeilen.push(h + 2 < 24 ? 'DTEND:' + tag + 'T' + zwei(h + 2) + zeit[2] + '00' : 'DTEND:' + tag + 'T235900');
+    } else {
+        zeilen.push('DTSTART;VALUE=DATE:' + tag);
+    }
+    zeilen.push('SUMMARY:' + text((t.abgesagt ? 'ABGESAGT: ' : '') + t.gremium + ' (' + t.stadt + ')'));
+    if (t.ort) zeilen.push('LOCATION:' + text(t.ort));
+    if (t.link) zeilen.push('URL:' + t.link.replace(/[\r\n]/g, ''));
+    zeilen.push('END:VEVENT', 'END:VCALENDAR');
+    return zeilen.join('\r\n') + '\r\n';
+}
+
+if (typeof module !== 'undefined') {
+    module.exports = { rbNorm, rbSuchtext, rbBereich, rbPasst, rbIcs, rbVorschlaege, rbZuQuery, rbAusQuery };
+}
+
+// ---------- Seite ----------
+
+if (typeof document !== 'undefined') (function () {
+    const daten = JSON.parse(document.getElementById('rb-daten').textContent);
+    const kreisNamen = new Set(daten.kreise.map(k => k.name));
+    const ueber = {};
+    daten.ueberoertlich.forEach(u => { ueber[u.name] = u; });
+
+    const filterLeiste = document.getElementById('filter');
+    const eingabe = document.getElementById('suche-eingabe');
+    const liste = document.getElementById('suche-vorschlaege');
+    const tags = document.getElementById('active-filters');
+    const zaehler = document.getElementById('termine-count');
+    const reset = document.getElementById('filter-reset');
+    const leer = document.getElementById('keine-treffer');
+    const schalterAbgesagt = document.getElementById('schalter-abgesagt');
+    const zeitraum = document.getElementById('zeitraum');
+    const zeitKnoepfe = Array.from(document.querySelectorAll('.zeit-knopf'));
+    const menues = Array.from(document.querySelectorAll('.menue')).map(el => ({
+        el, kreis: el.dataset.kreis,
+        knopf: el.querySelector('.menue-knopf'), liste: el.querySelector('.menue-liste'),
+        wahl: el.querySelector('.menue-wahl'),
+        alle: el.querySelector('input[data-kreis]'),
+        orte: Array.from(el.querySelectorAll('input[data-ort]')),
+    }));
+
+    const gruppen = Array.from(document.querySelectorAll('.datum-gruppe')).map(el => ({
+        el, tag: el.id.replace('datum-', ''), zahl: el.querySelector('.datum-zahl'),
+    }));
+    const termine = [];
+    const gremien = new Map();
+    gruppen.forEach(g => g.el.querySelectorAll('.termin').forEach(el => {
+        const ort = el.querySelector('.termin-ort');
+        const zeit = el.querySelector('.termin-zeit');
+        const link = el.querySelector('.termin-gremium a:not(.ki-btn)');
+        const t = {
+            ort: ort ? ort.textContent : '', uhrzeit: zeit ? zeit.textContent : '',
+            link: link ? link.href : '',
+            el, gruppe: g, tag: g.tag,
+            stadt: el.dataset.stadt || '', kreis: el.dataset.kreis || '',
+            gremium: el.dataset.gremium || '',
+            abgesagt: el.classList.contains('abgesagt'),
+        };
+        const u = ueber[t.stadt];
+        t.such = rbSuchtext([t.stadt, t.gremium, t.ort, u ? u.kurz + ' ' + u.hinweis + ' ' + u.alias : ''].join(' '));
+        el.rbTermin = t;
+        termine.push(t);
+        if (t.gremium) gremien.set(t.gremium, (gremien.get(t.gremium) || 0) + 1);
+    }));
+    const kalenderLinks = {};
+    document.querySelectorAll('.kal-link').forEach(a => {
+        kalenderLinks[(a.getAttribute('href') || '').replace('#datum-', '')] = a;
+    });
+
+    function isoHeute() {
+        const d = new Date();
+        const zwei = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate());
+    }
+    const heute = isoHeute();
+    // Zeitraum-Schalter nur im laufenden Monat
+    const container = document.querySelector('.container');
+    const laufenderMonat = (container.dataset.monat || '') === heute.slice(0, 7);
+    zeitraum.hidden = !laufenderMonat;
+
+    // --- Zustand aus der Adresse. Ein neuer Besuch ohne Parameter zeigt alles:
+    // nichts wird im Browser gemerkt, damit kein alter Filter Termine verdeckt.
+    let zustand;
+    (function laden() {
+        zustand = rbAusQuery(location.search);
+        // Unbekannte Gebiete und Kommunen (alte Links) verwerfen
+        zustand.kreise.forEach(k => { if (!kreisNamen.has(k)) zustand.kreise.delete(k); });
+        const alleOrte = new Set([].concat(...daten.kreise.map(k => k.staedte)));
+        zustand.orte.forEach(o => { if (!alleOrte.has(o)) zustand.orte.delete(o); });
+        if (!laufenderMonat) zustand.zeit = '';
+    })();
+    let entwurf = '';   // Text im Suchfeld, filtert schon beim Tippen
+
+    function merken() {
+        const query = rbZuQuery(zustand);
+        try {
+            history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+        } catch (e) { /* file:// in manchen Browsern */ }
+        // Monatsnavigation nimmt den Filter mit
+        document.querySelectorAll('.nav-btn:not(.disabled)').forEach(a => {
+            if (!a.dataset.basis) a.dataset.basis = a.getAttribute('href');
+            const weiter = rbZuQuery(Object.assign({}, zustand, { zeit: '' }));
+            a.setAttribute('href', a.dataset.basis + (weiter ? '?' + weiter : ''));
+        });
+    }
+
+    function tag(text, entfernen) {
+        const el = document.createElement('span');
+        el.className = 'filter-tag';
+        el.textContent = text;
+        const knopf = document.createElement('button');
+        knopf.type = 'button';
+        knopf.textContent = '×';
+        knopf.setAttribute('aria-label', text + ' entfernen');
+        knopf.addEventListener('click', entfernen);
+        el.appendChild(knopf);
+        return el;
+    }
+
+    function ortText(name) {
+        return ueber[name] ? ueber[name].kurz : name;
+    }
+
+    function zeichneTags() {
+        const neu = [];
+        zustand.kreise.forEach(k => neu.push(tag(k, () => { zustand.kreise.delete(k); anwenden(); })));
+        zustand.orte.forEach(o => neu.push(tag(ortText(o), () => { zustand.orte.delete(o); anwenden(); })));
+        zustand.gremien.forEach(g => neu.push(tag('Gremium: ' + g, () => { zustand.gremien.delete(g); anwenden(); })));
+        zustand.texte.forEach((t, i) => neu.push(tag('Text: „' + t + '“', () => { zustand.texte.splice(i, 1); anwenden(); })));
+        tags.replaceChildren(...neu);
+        menues.forEach(m => {
+            const ganz = zustand.kreise.has(m.kreis);
+            m.alle.checked = ganz;
+            let gewaehlt = 0;
+            m.orte.forEach(o => {
+                const an = zustand.orte.has(o.dataset.ort);
+                if (an) gewaehlt++;
+                // Ist das ganze Gebiet gewählt, sind die einzelnen Einträge mit drin
+                o.checked = ganz || an;
+                o.disabled = ganz;
+            });
+            m.wahl.textContent = ganz ? 'alle' : String(gewaehlt);
+            m.wahl.hidden = !(ganz || gewaehlt);
+            m.el.classList.toggle('menue-aktiv', ganz || gewaehlt > 0);
+        });
+        schalterAbgesagt.setAttribute('aria-pressed', zustand.ohneAbgesagte ? 'true' : 'false');
+        zeitKnoepfe.forEach(k => k.setAttribute('aria-pressed', (k.dataset.zeit || '') === zustand.zeit ? 'true' : 'false'));
+        reset.hidden = !(rbZuQuery(zustand) || entwurf);
+    }
+
+    // Einzige Stelle, die Termine ein- und ausblendet (immer über .hidden)
+    function anwenden() {
+        const wirksam = Object.assign({}, zustand, {
+            texte: entwurf ? zustand.texte.concat([entwurf]) : zustand.texte,
+        });
+        let sichtbar = 0;
+        gruppen.forEach(g => { g.sichtbar = 0; });
+        termine.forEach(t => {
+            const ok = rbPasst(t, wirksam, heute);
+            t.el.classList.toggle('hidden', !ok);
+            if (ok) { sichtbar++; t.gruppe.sichtbar++; }
+        });
+        gruppen.forEach(g => {
+            g.el.classList.toggle('hidden', g.sichtbar === 0);
+            const link = kalenderLinks[g.tag];
+            if (link) link.classList.toggle('kal-aus', g.sichtbar === 0);
+            if (g.zahl) g.zahl.textContent = g.sichtbar + (g.sichtbar === 1 ? ' Termin' : ' Termine');
+        });
+        zaehler.textContent = sichtbar;
+        if (leer) leer.hidden = !(termine.length > 0 && sichtbar === 0);
+        zeichneTags();
+        merken();
+    }
+
+    // --- Vorschlagsliste (Combobox)
+    let vorschlaege = [];
+    let aktiv = -1;
+
+    function schliesseListe() {
+        liste.hidden = true;
+        liste.replaceChildren();
+        vorschlaege = [];
+        aktiv = -1;
+        eingabe.setAttribute('aria-expanded', 'false');
+        eingabe.removeAttribute('aria-activedescendant');
+    }
+
+    function markiere(i) {
+        aktiv = i;
+        liste.querySelectorAll('[role="option"]').forEach((el, n) => {
+            el.setAttribute('aria-selected', n === i ? 'true' : 'false');
+            if (n === i) {
+                eingabe.setAttribute('aria-activedescendant', el.id);
+                el.scrollIntoView({ block: 'nearest' });
+            }
+        });
+    }
+
+    function zeichneListe() {
+        vorschlaege = rbVorschlaege(eingabe.value, daten.kreise, gremien, zustand, daten.ueberoertlich);
+        if (!vorschlaege.length) { schliesseListe(); return; }
+        const teile = [];
+        let gruppe = null;
+        vorschlaege.forEach((v, i) => {
+            if (v.gruppe !== gruppe) {
+                gruppe = v.gruppe;
+                const kopf = document.createElement('li');
+                kopf.className = 'vorschlag-gruppe';
+                kopf.setAttribute('role', 'presentation');
+                kopf.textContent = gruppe;
+                teile.push(kopf);
+            }
+            const li = document.createElement('li');
+            li.id = 'vorschlag-' + i;
+            li.className = 'vorschlag';
+            li.setAttribute('role', 'option');
+            const name = document.createElement('span');
+            name.className = 'vorschlag-text';
+            name.textContent = v.text;
+            li.appendChild(name);
+            if (v.hinweis) {
+                const hinweis = document.createElement('span');
+                hinweis.className = 'vorschlag-hinweis';
+                hinweis.textContent = v.hinweis;
+                li.appendChild(hinweis);
+            }
+            // mousedown statt click: sonst schließt das blur die Liste vorher
+            li.addEventListener('mousedown', e => { e.preventDefault(); waehle(i); });
+            teile.push(li);
+        });
+        liste.replaceChildren(...teile);
+        liste.hidden = false;
+        eingabe.setAttribute('aria-expanded', 'true');
+        markiere(0);
+    }
+
+    function waehle(i) {
+        const v = vorschlaege[i];
+        if (!v) return;
+        if (v.typ === 'kreis') zustand.kreise.add(v.wert);
+        else if (v.typ === 'ort') zustand.orte.add(v.wert);
+        else if (v.typ === 'gremium') zustand.gremien.add(v.wert);
+        else if (v.wert && !zustand.texte.includes(v.wert)) zustand.texte.push(v.wert);
+        eingabe.value = '';
+        entwurf = '';
+        schliesseListe();
+        anwenden();
+    }
+
+    eingabe.addEventListener('input', () => {
+        entwurf = eingabe.value.trim();
+        zeichneListe();
+        anwenden();
+    });
+    eingabe.addEventListener('focus', () => { if (eingabe.value.trim()) zeichneListe(); });
+    eingabe.addEventListener('blur', schliesseListe);
+    eingabe.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (liste.hidden) { zeichneListe(); return; }
+            e.preventDefault();
+            const n = vorschlaege.length;
+            markiere((aktiv + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+        } else if (e.key === 'Enter') {
+            if (!liste.hidden && aktiv >= 0) { e.preventDefault(); waehle(aktiv); }
+        } else if (e.key === 'Escape') {
+            if (!liste.hidden) { e.preventDefault(); schliesseListe(); }
+        } else if (e.key === 'Backspace' && eingabe.value === '') {
+            // Leeres Feld: letzte Auswahl zurücknehmen
+            if (zustand.texte.length) zustand.texte.pop();
+            else if (zustand.gremien.size) zustand.gremien.delete(Array.from(zustand.gremien).pop());
+            else if (zustand.orte.size) zustand.orte.delete(Array.from(zustand.orte).pop());
+            else if (zustand.kreise.size) zustand.kreise.delete(Array.from(zustand.kreise).pop());
+            else return;
+            anwenden();
+        }
+    });
+
+    // --- Aufklappmenüs je Gebiet
+    function schliesseMenues(ausser) {
+        menues.forEach(m => {
+            if (m === ausser) return;
+            m.liste.hidden = true;
+            m.knopf.setAttribute('aria-expanded', 'false');
+        });
+    }
+    menues.forEach(m => {
+        m.knopf.addEventListener('click', () => {
+            const oeffnen = m.liste.hidden;
+            schliesseMenues(m);
+            m.liste.hidden = !oeffnen;
+            m.knopf.setAttribute('aria-expanded', oeffnen ? 'true' : 'false');
+        });
+        m.alle.addEventListener('change', () => {
+            if (m.alle.checked) {
+                zustand.kreise.add(m.kreis);
+                // Einzelne Einträge des Gebiets sind damit überflüssig
+                m.orte.forEach(o => zustand.orte.delete(o.dataset.ort));
+            } else {
+                zustand.kreise.delete(m.kreis);
+            }
+            anwenden();
+        });
+        m.orte.forEach(o => o.addEventListener('change', () => {
+            if (o.checked) zustand.orte.add(o.dataset.ort); else zustand.orte.delete(o.dataset.ort);
+            anwenden();
+        }));
+        m.el.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !m.liste.hidden) { schliesseMenues(); m.knopf.focus(); }
+        });
+    });
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.menue')) schliesseMenues();
+    });
+    schalterAbgesagt.addEventListener('click', () => { zustand.ohneAbgesagte = !zustand.ohneAbgesagte; anwenden(); });
+    zeitKnoepfe.forEach(k => k.addEventListener('click', () => { zustand.zeit = k.dataset.zeit || ''; anwenden(); }));
+    reset.addEventListener('click', () => {
+        zustand = rbAusQuery('');
+        eingabe.value = '';
+        entwurf = '';
+        schliesseListe();
+        anwenden();
+    });
+
+    anwenden();
+
+    // Kalenderdatei je Termin
+    document.getElementById('termine-container').addEventListener('click', e => {
+        const knopf = e.target.closest('.ics-btn');
+        if (!knopf) return;
+        const t = knopf.closest('.termin').rbTermin;
+        if (!t) return;
+        const url = URL.createObjectURL(new Blob([rbIcs(t)], { type: 'text/calendar;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ratsblick-' + t.tag + '-' + rbNorm(t.stadt).replace(/[^a-z0-9]+/g, '-') + '.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Auf dem Telefon ist der Monatskalender zugeklappt, sonst immer offen
+    const klapp = document.getElementById('kal-klapp');
+    if (klapp && window.matchMedia) {
+        const schmal = window.matchMedia('(max-width: 600px)');
+        const stelle = () => { klapp.open = !schmal.matches; };
+        stelle();
+        schmal.addEventListener('change', stelle);
+    }
+
+    // Höhe der klebenden Suchleiste: Datumsköpfe kleben direkt darunter
+    function messeLeiste() {
+        document.documentElement.style.setProperty('--leiste-hoehe', filterLeiste.offsetHeight + 'px');
+    }
+    messeLeiste();
+    if ('ResizeObserver' in window) new ResizeObserver(messeLeiste).observe(filterLeiste);
+
+    // Schatten, sobald die Suchleiste oben klebt
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+            ([e]) => filterLeiste.classList.toggle('is-sticky', e.intersectionRatio < 1),
+            { threshold: [1] }
+        ).observe(filterLeiste);
+    }
+
+    // Zum heutigen oder nächsten sichtbaren Datum springen (nur ohne Anker in der Adresse)
+    if (!window.location.hash) {
+        const ziel = gruppen.find(g => g.tag >= heute && g.sichtbar > 0);
+        if (ziel) {
+            const top = ziel.el.getBoundingClientRect().top + window.scrollY - filterLeiste.offsetHeight - 8;
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+    }
+})();
+
+    </script>
+</body>
+</html>
